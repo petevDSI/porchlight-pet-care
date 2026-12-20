@@ -150,7 +150,7 @@
       var d = $('done'); d.hidden = false; d.focus(); window.scrollTo(0, 0);
     }).catch(function (e) {
       var m = P.errMsg(e);
-      if (/porchlight_apply_sitter|schema cache|function/i.test(m)) m = 'We couldn’t send that just now. Please email hello@porchlightpetcare.com or call 470-424-3183 and we’ll take your application that way.';
+      if (/porchlight_apply_sitter|schema cache|function/i.test(m)) m = 'We couldn’t send that just now. Please email hello@porchlightpetcare.com and we’ll take your application that way.';
       fail(m); btn.disabled = false; btn.textContent = 'Send application';
     });
   });

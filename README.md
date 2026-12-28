@@ -129,9 +129,11 @@ Each sitter can run a page at `/<page-name>` and manage it at `/my-site`. Client
 
 To switch on, in order:
 1. Apply `supabase/migrations/20261228_sitter_sites.sql` and `20261229_sitter_site_photos.sql`.
-2. In Stripe (test mode), turn on Connect. Deploy the `porchlight-sites` function with JWT verification off, and set `STRIPE_SITES_SECRET_KEY`, `STRIPE_SITES_WEBHOOK_SECRET` (Connect webhook on connected accounts, `checkout.session.completed`) and `SITE_URL`.
+2. In Stripe (test mode), turn on Connect. Deploy the `porchlight-sites` function with JWT verification off, and set `STRIPE_SITES_SECRET_KEY`, `STRIPE_SITES_WEBHOOK_SECRET` (Connect webhook on connected accounts, `checkout.session.completed`, `payment_intent.succeeded`, `payment_intent.payment_failed`) and `SITE_URL`.
 3. Add `https://porchlightpetcare.com/my-site` to Supabase Auth redirect URLs, then merge.
 4. Staff can create a site to test. `update porchlight_site_settings set signups_open = true;` only after independent-business terms are reviewed. Live Stripe keys are refused until `STRIPE_SITES_LIVE=yes`.
+
+Card on file (apply `20270101_sitter_site_card_on_file.sql`): the client saves a card or Cash App on the sitter's Stripe account before a request is sent; it is charged when the sitter accepts. The sitter chooses who pays the service fee. Refunds: sitter cancels = full; client 48+ hours ahead = the sitter's price; later = none.
 
 Tests: `supabase/tests/run_sites_tests.sh`, `node --test supabase/functions/porchlight-sites/lib.test.ts`.
 

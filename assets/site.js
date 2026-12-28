@@ -9,7 +9,6 @@
   function say(text, bad) { return h('p', { class: 'notice ' + (bad ? 'err' : 'ok'), role: bad ? 'alert' : 'status', text: text }); }
   function when(iso) { return P.fmtDayLong(iso) + ' at ' + P.fmtTime(iso) + ' Eastern'; }
   function title(name) { document.title = name; document.getElementById('biz').textContent = name; }
-  function flush() { sb.functions.invoke('porchlight-sites', { body: { action: 'flush' } }).catch(function () {}); }
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
 
@@ -96,31 +95,65 @@
     if (1.05 / (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] + 0.05) >= 4.5) document.documentElement.style.setProperty('--navy', hex);
   }
 
+  function terms() {
+    return h('div', { class: 'notice small' }, h('b', { text: 'Cancellation terms' }),
+      h('p', { text: 'If the sitter cancels, you get a full refund. If you cancel 48 hours or more before the visit, you get back the sitter’s price; any service fee is not refunded. If you cancel less than 48 hours before, there is no refund.' }));
+  }
+  function call(body) {
+    return sb.functions.invoke('porchlight-sites', { body: body }).then(function (x) {
+      if (x.data && !x.error) return x.data;
+      var res = x.error && x.error.context;
+      return (res && res.json ? res.json() : Promise.resolve({})).catch(function () { return {}; }).then(function (j) { throw new Error(j.error || 'That did not work. Please try again.'); });
+    });
+  }
+  // Sends the client to Stripe's page to save a card or Cash App. If that fails they land on the visit page to retry.
+  function saveMethod(token, failed) {
+    call({ action: 'setup', token: token }).then(function (x) { location.href = x.url; }).catch(failed);
+  }
+
   function payView(token) {
-    sb.rpc('porchlight_site_pay_info', { p_token: token }).then(function (r) {
+    var saved = q.get('saved'); q.delete('saved');
+    var before = saved ? call({ action: 'saved', token: token, session: saved }).catch(function () {}) : Promise.resolve();
+    before.then(function () { return sb.rpc('porchlight_site_pay_info', { p_token: token }); }).then(function (r) {
       P.clear(app);
+      if (saved) history.replaceState(null, '', location.pathname + '?pay=' + encodeURIComponent(token));
       var d = r.data;
-      if (r.error || !d) return app.appendChild(say('We could not find that payment link.', true));
+      if (r.error || !d) return app.appendChild(say('We could not find that visit.', true));
       title(d.business_name);
       var box = panel(h('h2', { text: d.service_name }), h('p', { text: when(d.start_at) }),
         h('dl', { class: 'kv' }, h('dt', { text: 'Sitter’s price' }), h('dd', { text: usd(d.price_cents) }),
-          h('dt', { text: 'Porchlight booking fee' }), h('dd', { text: usd(d.fee_cents) }),
+          d.fee_cents ? h('dt', { text: 'Service fee' }) : null, d.fee_cents ? h('dd', { text: usd(d.fee_cents) }) : null,
           h('dt', { text: 'Total' }), h('dd', { text: usd(d.total_cents) })));
       app.appendChild(box);
       track(token, app);
-      if (d.status === 'paid' || d.status === 'completed') return box.appendChild(say('Paid. Thank you.'));
-      if (q.get('done')) return box.appendChild(say('Thank you. Your payment is being confirmed.'));
-      if (!d.can_pay) return box.appendChild(say('This request is not ready for payment.', true));
       var err = say('', true); err.hidden = true;
-      var btn = h('button', { class: 'btn', type: 'button', text: 'Pay ' + usd(d.total_cents) + ' by card' });
-      btn.addEventListener('click', function () {
-        btn.disabled = true; err.hidden = true;
-        sb.functions.invoke('porchlight-sites', { body: { action: 'checkout', token: token } }).then(function (x) {
-          if (x.data && x.data.url) { location.href = x.data.url; return; }
-          btn.disabled = false; err.hidden = false; err.textContent = 'Card payment is not open yet. Please contact your sitter.';
+      function fail(e) { err.hidden = false; err.textContent = e.message; box.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); }
+      var note = {
+        pending: 'One step left: save a card or Cash App so your request can be sent.',
+        requested: 'Request sent. You will be charged ' + usd(d.total_cents) + ' only if the sitter accepts.',
+        accepted: d.needs_card ? 'The payment did not go through, so your visit is not confirmed yet. Update your payment method.' : 'Accepted. Your payment is being confirmed.',
+        declined: 'The sitter declined this request. You have not been charged.',
+        paid: 'Confirmed and paid. Thank you.', completed: 'Visit completed. Thank you.',
+        cancelled: 'This visit is cancelled.' + (d.refund_cents > 0 ? ' A refund of ' + usd(d.refund_cents) + ' is on its way.' : d.refund_cents === 0 ? ' No refund applies.' : ' You were not charged.')
+      }[d.status];
+      box.appendChild(say(note, d.status === 'declined' || d.status === 'cancelled' || (d.status === 'accepted' && d.needs_card)));
+      if (d.can_cancel || d.needs_card) box.appendChild(terms());
+      if (d.needs_card) {
+        var btn = h('button', { class: 'btn', type: 'button', text: d.status === 'pending' ? 'Save card or Cash App' : 'Update payment method' });
+        btn.addEventListener('click', function () { btn.disabled = true; err.hidden = true; saveMethod(token, fail); });
+        box.appendChild(btn);
+      }
+      if (d.can_cancel) {
+        var back = d.status !== 'paid' ? 'You will not be charged.' : d.refund_if_cancelled > 0 ? 'You will be refunded ' + usd(d.refund_if_cancelled) + '.' : 'This is less than 48 hours ahead, so there is no refund.';
+        var x = h('button', { class: 'btn ghost', type: 'button', text: 'Cancel this visit' });
+        x.addEventListener('click', function () {
+          if (!window.confirm('Cancel this visit? ' + back)) return;
+          x.disabled = true; err.hidden = true;
+          call({ action: 'cancel', token: token }).then(function () { payView(token); }).catch(fail);
         });
-      });
-      box.appendChild(btn); box.appendChild(err);
+        box.appendChild(x);
+      }
+      box.appendChild(err);
     });
   }
 
@@ -135,11 +168,13 @@
       d.about ? h('p', { style: 'white-space:pre-line', text: d.about }) : null,
       d.contact_email ? h('p', null, h('a', { href: 'mailto:' + d.contact_email, text: d.contact_email })) : null));
     if (!d.services.length) return app.appendChild(panel(h('p', { text: 'Services are coming soon.' })));
+    var feeNote = d.fee_payer === 'sitter' ? 'No service fee is added to these prices.' : d.fee_payer === 'split' ? 'Prices include your half of the ' + d.fee_pct + '% Porchlight service fee.' : 'Prices include a ' + d.fee_pct + '% Porchlight service fee.';
     app.appendChild(panel(h('h2', { text: 'Services' }), h('div', { class: 'list' }, d.services.map(function (s) {
       return h('div', { class: 'item' }, h('div', { class: 'main' }, h('b', { text: s.name }), s.description ? h('span', { class: 'muted', text: s.description }) : null),
         h('span', { class: 'time', text: usd(s.total_cents) }));
-    })), h('p', { class: 'small muted', text: 'Prices include a ' + d.fee_pct + '% Porchlight booking fee.' })));
+    })), h('p', { class: 'small muted', text: feeNote })));
 
+    if (!d.can_book) return app.appendChild(panel(h('h2', { text: 'Online booking is coming soon' }), h('p', { text: d.contact_email ? 'For now, email ' + d.contact_email + '.' : 'Please check back shortly.' })));
     var form = h('form', { class: 'panel stack', novalidate: true });
     var pick = h('select', { name: 'service_id' }, d.services.map(function (s) { return h('option', { value: s.id, text: s.name + ' · ' + usd(s.total_cents) }); }));
     function field(label, el) { return h('label', { class: 'f' }, h('span', { text: label }), el); }
@@ -147,14 +182,15 @@
     var cal = calendar(d.slug, pick);
     var agree = h('input', { type: 'checkbox', name: 'agreed' });
     var msg = say('', true); msg.hidden = true;
-    var send = h('button', { class: 'btn', type: 'submit', text: 'Send request' });
+    var send = h('button', { class: 'btn', type: 'submit', text: 'Continue to payment method' });
     [h('h2', { text: 'Request a visit' }),
       h('div', { class: 'grid' }, field('Service', pick), field('Your name', inp('name', 'text', 'name')),
         field('Email', inp('email', 'email', 'email')), field('Phone', inp('phone', 'tel', 'tel')), field('Address', inp('address', 'text', 'street-address')), field('ZIP code', inp('zip', 'text', 'postal-code'))),
       cal.el,
       field('About your pets', h('textarea', { name: 'pet_notes', maxlength: 2000 })),
-      h('label', { class: 'check' }, agree, h('span', { text: d.business_name + ' is an independent business that provides the care. Porchlight provides this page and takes payment fees. I agree to share these details with the sitter.' })),
-      msg, send, h('p', { class: 'small muted', text: 'Nothing is charged now. You pay after the sitter accepts.' })
+      h('label', { class: 'check' }, agree, h('span', { text: d.business_name + ' is an independent business that provides the care. Porchlight provides this page and collects a service fee. I agree to share these details with the sitter, to the cancellation terms below, and to have my saved card or Cash App charged the price shown if the sitter accepts.' })),
+      terms(),
+      msg, send, h('p', { class: 'small muted', text: 'Nothing is charged now. Credit, debit or Cash App. No cash or Venmo.' })
     ].forEach(function (x) { form.appendChild(x); });
     form.addEventListener('submit', function (e) {
       e.preventDefault(); msg.hidden = true;
@@ -170,8 +206,8 @@
       sb.rpc('porchlight_site_request', { p: p }).then(function (r) {
         send.disabled = false;
         if (r.error) { msg.textContent = P.errMsg(r.error); msg.hidden = false; cal.reload(); return; }
-        flush();
-        P.clear(form).appendChild(say('Request sent. ' + d.business_name + ' will reply with a payment link if the time works.'));
+        send.disabled = true;
+        saveMethod(r.data, function () { location.href = '/' + d.slug + '?pay=' + r.data; });
       });
     });
     app.appendChild(form);

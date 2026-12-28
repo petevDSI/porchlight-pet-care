@@ -183,7 +183,7 @@
         load();
       });
     }
-    var form = add(panel('Your own pet sitting page, free'), h('p', { class: 'muted', text: 'Clients pay your price plus a small Porchlight fee. Sign in or create an account.' }),
+    var form = add(panel('Your own pet sitting page, free'), h('p', { class: 'muted', text: 'Porchlight charges a small service fee per booking, and you choose who pays it. Sign in or create an account.' }),
       field('Email', email), field('Password', pass, 'At least 8 characters'), msg,
       add(h('div', { class: 'row' }), button('Sign in', function () { go(false); }), button('Create account', function () { go(true); }, 'ghost')),
       h('p', { class: 'small' }, h('a', { href: '/portal', text: 'Forgot your password? Reset it in the portal.' })));
@@ -207,7 +207,7 @@
         field('Headline', f.headline), field('Towns you serve', f.area), field('Email shown to clients', f.contact_email), field('Color', f.color, 'Darker colors work best')),
       field('About you', f.about),
       d.site ? add(h('label', { class: 'check' }), pub, h('span', { text: 'Publish my page' })) : add(h('label', { class: 'check' }), terms,
-        h('span', { text: 'I run my own business, I am responsible for the care, insurance and taxes, and I accept that Porchlight adds a ' + d.fee_pct + '% fee to what clients pay. Card processing fees come out of my price.' })),
+        h('span', { text: 'I run my own business, I am responsible for the care, insurance and taxes, and I accept Porchlight’s ' + d.fee_pct + '% service fee on each booking (I choose who pays it). Stripe processing fees come out of what I receive.' })),
       msg,
       button(d.site ? 'Save' : 'Create page', function () {
         msg.hidden = true;
@@ -232,7 +232,7 @@
   }
 
   function services(d) {
-    var box = add(panel('Services and prices'), h('p', { class: 'small muted', text: 'Enter your price. Clients see it with the ' + d.fee_pct + '% fee added.' }));
+    var box = add(panel('Services and prices'), h('p', { class: 'small muted', text: 'Enter your price. Choose who pays the ' + d.fee_pct + '% service fee under Service fee.' }));
     function row(v) {
       var name = input(v && v.name, { maxlength: 80, 'aria-label': 'Service name' }), desc = input(v && v.description, { maxlength: 300, 'aria-label': 'Short description' });
       var price = input(v ? v.price_cents / 100 : '', { type: 'number', min: 5, max: 2000, step: '0.01', 'aria-label': 'Your price in dollars' });
@@ -250,6 +250,24 @@
     return box;
   }
 
+  function feeChoice(d) {
+    var pct = d.fee_pct, fee = Math.round(3000 * pct / 100);
+    var opts = [['client', 'Client pays it', fee], ['split', 'Split 50/50', Math.round(fee / 2)], ['sitter', 'I pay it', 0]];
+    var pick = h('select', { 'aria-label': 'Who pays the service fee' }, opts.map(function (o) {
+      return h('option', { value: o[0], text: o[1] });
+    }));
+    var example = h('p', { role: 'status' });
+    function show() {
+      var share = opts.filter(function (o) { return o[0] === pick.value; })[0][2];
+      example.textContent = 'On a $30 visit the client pays ' + usd(3000 + share) + ' and you get ' + usd(3000 + share - fee) + '.';
+    }
+    pick.addEventListener('change', show);
+    pick.value = d.site.fee_payer || 'client';
+    show();
+    return add(panel('Service fee'), h('p', { class: 'small muted', text: 'Porchlight’s fee is ' + pct + '% of your price. Amounts below are before Stripe’s processing fee. A change applies to new requests only.' }), pick, example,
+      button('Save', function () { rpc('porchlight_site_fee_payer_save', { p_payer: pick.value }).then(function () { P.toast('Saved'); load(); }).catch(fail); }, 'sm'));
+  }
+
   function payments(d) {
     var box = panel('Getting paid');
     function call(action) {
@@ -258,8 +276,8 @@
         return r.data;
       });
     }
-    if (d.site.charges_enabled) return add(box, say('Your Stripe account is ready to take cards.'));
-    add(box, h('p', { text: 'Connect your own Stripe account so client payments go to you.' }),
+    if (d.site.charges_enabled) return add(box, say('Your Stripe account is ready. To offer Cash App Pay, check that it is turned on in your Stripe payment methods.'));
+    add(box, h('p', { text: 'Connect your own Stripe account so client payments go to you. Clients cannot send requests until this is done.' }),
       add(h('div', { class: 'row' }), button(d.site.has_stripe ? 'Finish Stripe setup' : 'Connect Stripe', function () { call('onboard').then(function (x) { location.href = x.url; }).catch(fail); }),
         d.site.has_stripe ? button('Check status', function () { call('refresh').then(load).catch(fail); }, 'ghost') : null));
     return box;
@@ -269,14 +287,22 @@
     var box = panel('Requests');
     if (!d.requests.length) return add(box, h('p', { class: 'muted', text: 'No requests yet.' }));
     d.requests.forEach(function (r) {
+      function money(body, ok) { return function (e) {
+        var b = e.target; b.disabled = true;
+        sb.functions.invoke('porchlight-sites', { body: body }).then(function (x) {
+          if (x.data && !x.error) { P.toast(ok(x.data)); return load(); }
+          var res = x.error && x.error.context;
+          (res && res.json ? res.json() : Promise.resolve({})).catch(function () { return {}; }).then(function (j) { P.toast(j.error || 'Card payments are not open yet.'); load(); });
+        });
+      }; }
+      var charged = function (x) { return x.paid ? 'Accepted and charged.' : 'Accepted, but the payment failed. Your client was asked to update it.'; };
+      function cancelVisit(text) { var go = money({ action: 'cancel', request: r.id }, function () { return 'Visit cancelled.'; }); return function (e) { if (window.confirm(text)) go(e); }; }
       function set(status) { return function () { rpc('porchlight_site_set_status', { p_request: r.id, p_status: status }).then(function () { flush(); load(); }).catch(fail); }; }
       var acts = h('div', { class: 'acts' });
-      if (r.status === 'requested') add(acts, button('Accept', set('accepted'), 'sm'), button('Decline', set('declined'), 'sm ghost'));
-      if (r.status === 'accepted') add(acts, button('Copy payment link', function () {
-        var url = location.origin + '/' + d.site.slug + '?pay=' + r.pay_token;
-        navigator.clipboard.writeText(url).then(function () { P.toast('Link copied. Send it to your client.'); }, function () { window.prompt('Copy this link', url); });
-      }, 'sm'), button('Cancel', set('cancelled'), 'sm ghost'));
-      if (r.status === 'paid') add(acts, button('Mark completed', set('completed'), 'sm'));
+      if (r.status === 'requested') add(acts, button('Accept and charge ' + usd(r.total_cents), money({ action: 'accept', request: r.id }, charged), 'sm'), button('Decline', set('declined'), 'sm ghost'));
+      if (r.status === 'accepted') add(acts, button('Retry charge', money({ action: 'accept', request: r.id }, charged), 'sm'), button('Cancel', cancelVisit('Cancel this visit? The client has not been charged.'), 'sm ghost'));
+      if (r.status === 'paid') add(acts, button('Mark completed', set('completed'), 'sm'), button('Cancel', cancelVisit('Cancel this visit? The client gets a full refund of ' + usd(r.total_cents) + '. Stripe does not return its processing fee to you.'), 'sm ghost'));
+      if (r.status === 'accepted' && r.charge_error) add(acts, h('span', { class: 'small', text: 'Payment failed. Not confirmed yet.' }));
       var open = d.open_walk && d.open_walk.request_id === r.id;
       var near = Math.abs(new Date(r.start_at) - Date.now()) < 24 * 3600e3;
       if (open) add(acts, button('End walk', function () { rpc('porchlight_site_walk_end', { p_walk: d.open_walk.id }).then(function () { stopWatch(); load(); }).catch(fail); }, 'sm'));
@@ -286,7 +312,7 @@
         h('b', { text: r.service_name + ' · ' + P.fmtDay(r.start_at) + ', ' + P.fmtTime(r.start_at) }),
         h('span', { text: r.client_name + ' · ' + r.client_phone + ' · ' + r.client_email }),
         h('span', { class: 'muted', text: r.address }), r.pet_notes ? h('span', { class: 'muted', text: r.pet_notes }) : null,
-        h('span', { class: 'small', text: 'Your price ' + usd(r.price_cents) + ' · client pays ' + usd(r.total_cents) })),
+        h('span', { class: 'small', text: 'Your price ' + usd(r.price_cents) + ' · client pays ' + usd(r.total_cents) + ' · you get ' + usd(r.total_cents - r.fee_cents) + ' before Stripe fees' })),
         h('span', { class: 'chip ' + r.status, text: r.status })), acts));
     });
     return box;
@@ -301,7 +327,7 @@
         P.clear(app);
         if (!d.site && !d.can_create) return app.appendChild(add(panel('Coming soon'), h('p', { text: 'New sitter pages are not open yet. Email hello@porchlightpetcare.com to be told when they are.' })));
         if (!d.site) return app.appendChild(siteForm(d));
-        add(app, requests(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), payments(d));
+        add(app, requests(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), feeChoice(d), payments(d));
         if (d.open_walk) startWatch(d.open_walk.id);
       }).catch(function (e) { P.clear(app).appendChild(say(P.errMsg(e), true)); });
     });

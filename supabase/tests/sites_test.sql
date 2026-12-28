@@ -183,3 +183,9 @@ end $$;
 update porchlight_sites set charges_enabled = false where slug = 'janes-pets';
 set test.email = '';
 select expect_error(format('select porchlight_site_request(%L)', current_setting('test.req')::jsonb), 'not taking bookings');
+
+-- logo: only from the sitter's own folder, and shown on the public page
+set test.email = 'jane@example.com';
+select expect_error('select porchlight_site_set_logo(''someone-else/x.png'')', 'not in your folder');
+select porchlight_site_set_logo(porchlight_my_site_id()::text || '/logo.png');
+do $$ begin assert porchlight_site_public('janes-pets')->>'logo_path' like '%/logo.png', 'logo shown'; end $$;

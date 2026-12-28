@@ -12,8 +12,16 @@
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
 
+  // Made-up openings, shown only to the sitter before they have added a service.
+  function sampleDays(from) {
+    var days = [], tomorrow = addDays(new Date(), 1);
+    for (var i = 0; i < 42; i++) { var d = addDays(from, i); if (ymd(d) >= ymd(tomorrow)) days.push(ymd(d)); }
+    return Promise.resolve({ data: days });
+  }
+  function sampleSlots(key) { return Promise.resolve({ data: ['14', '17', '21'].map(function (hr) { return key + 'T' + hr + ':00:00Z'; }) }); }
+
   // Six weeks of days; only days with an opening can be picked, then a time.
-  function calendar(slug, pick) {
+  function calendar(slug, pick, sample) {
     var chosen = null, page = 0, day = null, turn = 0;
     var head = h('div', { class: 'row' }), grid = h('div', { class: 'cal' }), times = h('div', { class: 'row times' });
     var box = h('div', { class: 'stack' }, h('span', { text: 'Date and time (Eastern)' }), head, grid, times);
@@ -25,7 +33,7 @@
       var more = h('button', { type: 'button', class: 'btn sm ghost', text: 'Later', onclick: function () { page++; draw(); } });
       back.disabled = page === 0; more.disabled = page >= 2;
       head.appendChild(back); head.appendChild(more);
-      sb.rpc('porchlight_site_open_days', { p_slug: slug, p_service: pick.value, p_from: ymd(from) }).then(function (r) {
+      (sample ? sampleDays(from) : sb.rpc('porchlight_site_open_days', { p_slug: slug, p_service: pick.value, p_from: ymd(from) })).then(function (r) {
         if (mine !== turn) return;
         var open = (r.data || []).map(function (x) { return typeof x === 'string' ? x : x.porchlight_site_open_days; });
         ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (n) { grid.appendChild(h('span', { class: 'dow', text: n })); });
@@ -44,7 +52,7 @@
     function showTimes(key, btn) {
       day = key; chosen = null;
       grid.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === btn); });
-      sb.rpc('porchlight_site_slots', { p_slug: slug, p_service: pick.value, p_day: key }).then(function (r) {
+      (sample ? sampleSlots(key) : sb.rpc('porchlight_site_slots', { p_slug: slug, p_service: pick.value, p_day: key })).then(function (r) {
         if (day !== key) return;
         P.clear(times);
         (r.data || []).forEach(function (x) {
@@ -115,7 +123,7 @@
     var saved = q.get('saved'); q.delete('saved');
     var before = saved ? call({ action: 'saved', token: token, session: saved }).catch(function () {}) : Promise.resolve();
     before.then(function () { return sb.rpc('porchlight_site_pay_info', { p_token: token }); }).then(function (r) {
-      P.clear(app);
+      P.clear(app); app.className = 'page narrow stack';
       if (saved) history.replaceState(null, '', location.pathname + '?pay=' + encodeURIComponent(token));
       var d = r.data;
       if (r.error || !d) return app.appendChild(say('We could not find that visit.', true));
@@ -157,43 +165,97 @@
     });
   }
 
-  function pageView(d) {
-    P.clear(app); title(d.business_name); theme(d.color);
-    if (!d.live) app.appendChild(say('Preview: only you can see this page until you publish it.', true));
-    app.appendChild(panel(
-      d.photo_path ? h('img', { src: P.SUPABASE_URL + '/storage/v1/object/public/porchlight-site-photos/' + d.photo_path, alt: d.business_name, style: 'border-radius:14px;max-height:360px;width:100%;object-fit:cover' }) : null,
-      h('h1', { class: 'display', text: d.headline || d.business_name }),
-      d.area ? h('p', { class: 'muted', text: 'Serving ' + d.area }) : null,
-      d.zips && d.zips.length ? h('p', { class: 'small muted', text: 'ZIP codes served: ' + d.zips.join(', ') }) : null,
-      d.about ? h('p', { style: 'white-space:pre-line', text: d.about }) : null,
-      d.contact_email ? h('p', null, h('a', { href: 'mailto:' + d.contact_email, text: d.contact_email })) : null));
-    if (!d.services.length) return app.appendChild(panel(h('p', { text: 'Services are coming soon.' })));
-    var feeNote = d.fee_payer === 'sitter' ? 'No service fee is added to these prices.' : d.fee_payer === 'split' ? 'Prices include your half of the ' + d.fee_pct + '% Porchlight service fee.' : 'Prices include a ' + d.fee_pct + '% Porchlight service fee.';
-    app.appendChild(panel(h('h2', { text: 'Services' }), h('div', { class: 'list' }, d.services.map(function (s) {
-      return h('div', { class: 'item' }, h('div', { class: 'main' }, h('b', { text: s.name }), s.description ? h('span', { class: 'muted', text: s.description }) : null),
-        h('span', { class: 'time', text: usd(s.total_cents) }));
-    })), h('p', { class: 'small muted', text: feeNote })));
+  var SAMPLES = [
+    { id: 'x1', name: 'Dog walk', description: 'A relaxed neighborhood walk with fresh water afterwards and a short note on how your dog did.', duration_minutes: 30, total_cents: 2500 },
+    { id: 'x2', name: 'Drop-in visit', description: 'A visit at your home for food, water, a potty break or litter scoop, and some company.', duration_minutes: 30, total_cents: 2200 },
+    { id: 'x3', name: 'Overnight stay', description: 'Your pets keep their own beds and routine, with evening and morning care.', duration_minutes: 720, overnight: true, total_cents: 8500 }
+  ];
+  function photo(path) { return P.SUPABASE_URL + '/storage/v1/object/public/porchlight-site-photos/' + path; }
+  function initials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); }
+  function band(tint, id) {
+    var wrap = h('div', { class: 'wrap' }), el = h('section', { class: 'band' + (tint ? ' tint' : ''), id: id || null }, wrap);
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) wrap.appendChild(arguments[i]);
+    app.appendChild(el); return el;
+  }
+  function length(s) { return s.overnight ? 'Overnight' : s.duration_minutes >= 120 ? s.duration_minutes / 60 + ' hours' : s.duration_minutes + ' minutes'; }
 
-    if (!d.can_book) return app.appendChild(panel(h('h2', { text: 'Online booking is coming soon' }), h('p', { text: d.contact_email ? 'For now, email ' + d.contact_email + '.' : 'Please check back shortly.' })));
-    var form = h('form', { class: 'panel stack', novalidate: true });
-    var pick = h('select', { name: 'service_id' }, d.services.map(function (s) { return h('option', { value: s.id, text: s.name + ' · ' + usd(s.total_cents) }); }));
+  function pageView(d) {
+    P.clear(app); app.className = ''; title(d.business_name); theme(d.color);
+    var preview = !d.live, sample = preview && !d.services.length;
+    var services = sample ? SAMPLES : d.services;
+    var area = d.area ? 'Serving ' + d.area : '';
+    if (d.logo_path) { var logo = document.getElementById('logo'); logo.src = photo(d.logo_path); logo.hidden = false; }
+    document.getElementById('cta').hidden = !services.length;
+    if (preview) app.appendChild(h('p', { class: 'ribbon', role: 'status', text: 'Preview: only you can see this page until you publish it.' + (sample ? ' Services marked Sample are examples.' : '') }));
+
+    app.appendChild(h('section', { class: 'hero' }, h('div', { class: 'wrap' },
+      h('div', null, h('h1', { text: d.headline || d.business_name }),
+        h('p', { text: d.business_name + ' cares for your pets in the comfort of home.' + (area ? ' ' + area + '.' : '') }),
+        services.length ? h('a', { class: 'btn big', href: '#book', text: 'Book a visit' }) : null),
+      h('div', { class: 'arch' }, d.photo_path ? h('img', { src: photo(d.photo_path), alt: d.business_name })
+        : h('div', { class: 'mono' }, d.logo_path ? h('img', { src: photo(d.logo_path), alt: '' }) : initials(d.business_name),
+            preview ? h('small', { text: 'Your main photo goes here. Add it under My site.' }) : null)))));
+
+    app.appendChild(h('div', { class: 'facts' }, h('ul', null, [
+      ['Care at home', 'Pets stay where they are comfortable.'],
+      ['Pay only if accepted', 'Your card or Cash App is charged when the sitter says yes.'],
+      ['Refund if the sitter cancels', 'You get back everything you paid.'],
+      ['Walks you can follow', 'Your sitter can share a live map during a walk.']
+    ].map(function (f) { return h('li', null, h('b', { text: f[0] }), h('span', { text: f[1] })); }))));
+
+    if (!services.length) return band(false, null, h('h2', { text: 'Services are coming soon' }), d.contact_email ? h('p', { text: 'Questions? Email ' + d.contact_email + '.' }) : null), footer(d);
+
+    var pick = h('select', { name: 'service_id' }, services.map(function (s) { return h('option', { value: s.id, text: s.name + ' · ' + usd(s.total_cents) }); }));
+    var feeNote = d.fee_payer === 'sitter' ? 'No service fee is added to these prices.' : d.fee_payer === 'split' ? 'Prices include your half of the ' + d.fee_pct + '% Porchlight service fee.' : 'Prices include a ' + d.fee_pct + '% Porchlight service fee.';
+    band(false, 'services', h('h2', { text: 'Services and rates' }), h('div', { class: 'menu' }, services.map(function (s) {
+      return h('article', null,
+        h('div', null, h('h3', { class: 'serif' }, s.name, sample ? h('span', { class: 'sample', text: 'Sample' }) : null),
+          s.description ? h('p', { text: s.description }) : null, h('p', { class: 'len', text: length(s) })),
+        h('div', { class: 'buy' }, h('span', { class: 'price', text: usd(s.total_cents) }),
+          h('a', { class: 'btn sm ghost', href: '#book', text: 'Book', 'aria-label': 'Book ' + s.name, onclick: function () { pick.value = s.id; pick.dispatchEvent(new Event('change')); } })));
+    })), h('p', { class: 'small muted', style: 'margin-top:14px', text: sample ? 'Sample prices. Yours replace these.' : feeNote }));
+
+    band(true, null, h('h2', { text: 'How booking works' }), h('ol', { class: 'steps' }, [
+      ['Pick a time', 'Choose a service and an open day and time on the calendar.'],
+      ['Send your request', 'Add your pets’ details and save a card or Cash App. Nothing is charged yet.'],
+      ['Get confirmed', 'You are charged when the sitter accepts, and you get an email.']
+    ].map(function (x) { return h('li', null, h('b', { text: x[0] }), h('span', { text: x[1] })); })));
+
+    if (d.about || area || d.contact_email) band(false, null, h('div', { class: 'about' },
+      h('div', null, h('h2', { text: 'About ' + d.business_name }), h('p', { text: d.about || '' })),
+      h('aside', null,
+        area ? h('div', null, h('b', { text: 'Where I work' }), h('br'), d.area) : null,
+        d.zips && d.zips.length ? h('div', { class: 'small muted', text: 'ZIP codes: ' + d.zips.join(', ') }) : null,
+        d.contact_email ? h('div', null, h('b', { text: 'Questions?' }), h('br'), h('a', { href: 'mailto:' + d.contact_email, text: d.contact_email })) : null)));
+
     function field(label, el) { return h('label', { class: 'f' }, h('span', { text: label }), el); }
     var inp = function (name, type, auto) { return h('input', { name: name, type: type, autocomplete: auto || null, required: true, maxlength: 300 }); };
-    var cal = calendar(d.slug, pick);
+    var cal = calendar(d.slug, pick, sample);
+    var left = h('div', { class: 'card' }, field('Service', pick), cal.el);
+    if (!d.can_book && !preview) {
+      band(true, 'book', h('h2', { text: 'Check availability' }), h('div', { class: 'book' }, left,
+        h('div', { class: 'card' }, h('h3', { text: 'Online booking opens soon' }),
+          h('p', { text: d.contact_email ? 'Found a time that suits you? Email to ask for it.' : 'Please check back shortly.' }),
+          d.contact_email ? h('a', { class: 'btn', href: 'mailto:' + d.contact_email, text: 'Email ' + d.business_name }) : null)));
+      return footer(d);
+    }
     var agree = h('input', { type: 'checkbox', name: 'agreed' });
     var msg = say('', true); msg.hidden = true;
-    var send = h('button', { class: 'btn', type: 'submit', text: 'Continue to payment method' });
-    [h('h2', { text: 'Request a visit' }),
-      h('div', { class: 'grid' }, field('Service', pick), field('Your name', inp('name', 'text', 'name')),
-        field('Email', inp('email', 'email', 'email')), field('Phone', inp('phone', 'tel', 'tel')), field('Address', inp('address', 'text', 'street-address')), field('ZIP code', inp('zip', 'text', 'postal-code'))),
-      cal.el,
+    var send = h('button', { class: 'btn big', type: 'submit', text: 'Continue to payment method' });
+    // In a preview the button stays off: the page is not taking requests yet.
+    send.disabled = preview;
+    var right = h('div', { class: 'card' },
+      h('div', { class: 'grid' }, field('Your name', inp('name', 'text', 'name')), field('Email', inp('email', 'email', 'email')), field('Phone', inp('phone', 'tel', 'tel')),
+        field('Address', inp('address', 'text', 'street-address')), field('ZIP code', inp('zip', 'text', 'postal-code'))),
       field('About your pets', h('textarea', { name: 'pet_notes', maxlength: 2000 })),
       h('label', { class: 'check' }, agree, h('span', { text: d.business_name + ' is an independent business that provides the care. Porchlight provides this page and collects a service fee. I agree to share these details with the sitter, to the cancellation terms below, and to have my saved card or Cash App charged the price shown if the sitter accepts.' })),
-      terms(),
-      msg, send, h('p', { class: 'small muted', text: 'Nothing is charged now. Credit, debit or Cash App. No cash or Venmo.' })
-    ].forEach(function (x) { form.appendChild(x); });
+      terms(), msg, send,
+      preview ? h('p', { class: 'small', text: d.can_book ? 'Clients can send requests once you publish.' : 'Clients can send requests once you connect Stripe and publish.' }) : null,
+      h('p', { class: 'small muted', text: 'Nothing is charged now. Credit, debit or Cash App. No cash or Venmo.' }));
+    var form = h('form', { novalidate: true, class: 'book' }, left, right);
     form.addEventListener('submit', function (e) {
       e.preventDefault(); msg.hidden = true;
+      if (preview) return;
       var p = { slug: d.slug, agreed: agree.checked };
       new FormData(form).forEach(function (v, k) { if (k !== 'agreed') p[k] = v; });
       p.start_at = cal.value();
@@ -210,12 +272,19 @@
         saveMethod(r.data, function () { location.href = '/' + d.slug + '?pay=' + r.data; });
       });
     });
-    app.appendChild(form);
+    band(true, 'book', h('h2', { text: 'Book a visit' }), form);
+    footer(d);
+  }
+
+  function footer(d) {
+    var f = document.getElementById('foot'), by = f.querySelector('.by');
+    f.insertBefore(h('p', { class: 'serif', text: d.business_name }), by);
+    if (d.contact_email) f.insertBefore(h('p', null, h('a', { href: 'mailto:' + d.contact_email, text: d.contact_email })), by);
   }
 
   if (q.get('pay')) return payView(q.get('pay'));
   sb.rpc('porchlight_site_public', { p_slug: slug }).then(function (r) {
-    if (r.error || !r.data) { P.clear(app).appendChild(say('There is no page at this address.', true)); return; }
+    if (r.error || !r.data) { app.className = 'page narrow stack'; P.clear(app).appendChild(say('There is no page at this address.', true)); return; }
     pageView(r.data);
   });
 })();

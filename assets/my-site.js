@@ -62,6 +62,15 @@
     }, 'sm'));
   }
 
+  function areas(d) {
+    var box = add(panel('Service area'), h('p', { class: 'small muted', text: 'List the ZIP codes you serve. Clients outside them cannot send a request. Leave empty for no limit.' }));
+    var z = h('textarea', { rows: 3, 'aria-label': 'ZIP codes you serve', placeholder: '28012, 28120' });
+    z.value = (d.site.zips || []).join(', ');
+    return add(box, z, button('Save area', function () {
+      rpc('porchlight_site_zips_save', { p_zips: z.value }).then(function () { P.toast('Service area saved'); load(); }).catch(fail);
+    }, 'sm'));
+  }
+
   var month = 0;
   function calendarPanel(d) {
     var box = panel('Calendar');
@@ -226,7 +235,7 @@
         P.clear(app);
         if (!d.site && !d.can_create) return app.appendChild(add(panel('Coming soon'), h('p', { text: 'New sitter pages are not open yet. Email hello@porchlightpetcare.com to be told when they are.' })));
         if (!d.site) return app.appendChild(siteForm(d));
-        add(app, requests(d), calendarPanel(d), hours(d), siteForm(d), services(d), payments(d));
+        add(app, requests(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), payments(d));
         if (d.open_walk) startWatch(d.open_walk.id);
       }).catch(function (e) { P.clear(app).appendChild(say(P.errMsg(e), true)); });
     });

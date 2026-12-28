@@ -190,6 +190,35 @@
     app.appendChild(form);
   }
 
+  // Logos stay PNG so a see-through background stays see-through.
+  function shrinkPng(file, max) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k) || 1; c.height = Math.round(img.height * k) || 1;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (blob) { if (blob) ok(blob); else no(new Error('That picture could not be read.')); }, 'image/png');
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('That picture could not be read.')); };
+      img.src = url;
+    });
+  }
+
+  // Starting points a sitter can pick and then rewrite. [name, description, minutes, overnight]
+  var TEMPLATES = [
+    ['Dog walk (30 minutes)', 'A relaxed neighborhood walk with fresh water afterwards and a short note on how your dog did.', 30, false],
+    ['Dog walk (60 minutes)', 'A longer walk for high-energy dogs, with play time, fresh water and a short note afterwards.', 60, false],
+    ['Drop-in visit', 'A visit at your home for food, water, a potty break or litter scoop, and some company.', 30, false],
+    ['Cat care visit', 'Food, fresh water, a clean litter box and quiet play or lap time, all in your cat’s own home.', 30, false],
+    ['Overnight stay', 'I stay the night in your home so your pets keep their own beds and routine. Includes evening and morning care.', 720, true],
+    ['Puppy visit', 'A short visit for a potty break, play and a meal if needed, to help your puppy stick to a routine.', 30, false],
+    ['Senior or medication visit', 'Patient, unhurried care for older pets, including medicine given the way you and your vet have instructed.', 30, false],
+    ['Small pet or exotics care', 'Feeding, fresh water and habitat checks for birds, reptiles, fish and small animals, following your care sheet.', 30, false],
+    ['Pet taxi', 'A safe ride to the vet or groomer and back. Tell me where and when.', 60, false],
+    ['Wedding and event pet attendant', 'I bring your pet to the photos, handle walks and breaks, and take them home when their part is done.', 240, false]
+  ];
+
   function siteForm(d) {
     var s = d.site || {};
     var f = {
@@ -216,17 +245,22 @@
         rpc('porchlight_site_save', { p: p }).then(function () { P.toast('Saved'); load(); }).catch(function (e) { msg.textContent = P.errMsg(e); msg.hidden = false; });
       }));
     if (d.site) {
-      var file = h('input', { type: 'file', accept: 'image/*' });
-      file.addEventListener('change', function () {
-        if (!file.files[0]) return;
-        P.shrinkImage(file.files[0], 1600, 0.82).then(function (blob) {
-          var path = s.id + '/' + P.uuid() + '.jpg';
-          return sb.storage.from('porchlight-site-photos').upload(path, blob, { contentType: blob.type || 'image/jpeg' }).then(function (r) {
-            if (r.error) throw r.error; return rpc('porchlight_site_set_photo', { p_path: path });
-          });
-        }).then(function () { P.toast('Photo saved'); }).catch(fail);
-      });
-      add(box, field('Photo or logo', file), h('p', null, h('a', { href: '/' + s.slug, target: '_blank', rel: 'noopener', text: 'View my page' })));
+      function upload(label, hint, fnName, size, type, done) {
+        var file = h('input', { type: 'file', accept: 'image/*' });
+        file.addEventListener('change', function () {
+          if (!file.files[0]) return;
+          (type ? shrinkPng(file.files[0], size) : P.shrinkImage(file.files[0], size, 0.82)).then(function (blob) {
+            var path = s.id + '/' + P.uuid() + (type ? '.png' : '.jpg');
+            return sb.storage.from('porchlight-site-photos').upload(path, blob, { contentType: type || blob.type || 'image/jpeg' }).then(function (r) {
+              if (r.error) throw r.error; return rpc(fnName, { p_path: path });
+            });
+          }).then(function () { P.toast(done); }).catch(fail);
+        });
+        return field(label, file, hint);
+      }
+      add(box, upload('Your logo', 'Shown beside your business name', 'porchlight_site_set_logo', 500, 'image/png', 'Logo saved'),
+        upload('Main photo', 'The large picture at the top of your page', 'porchlight_site_set_photo', 1600, null, 'Photo saved'),
+        h('p', null, h('a', { href: '/' + s.slug, target: '_blank', rel: 'noopener', text: 'View my page' })));
     }
     return box;
   }
@@ -234,15 +268,27 @@
   function services(d) {
     var box = add(panel('Services and prices'), h('p', { class: 'small muted', text: 'Enter your price. Choose who pays the ' + d.fee_pct + '% service fee under Service fee.' }));
     function row(v) {
-      var name = input(v && v.name, { maxlength: 80, 'aria-label': 'Service name' }), desc = input(v && v.description, { maxlength: 300, 'aria-label': 'Short description' });
+      var name = input(v && v.name, { maxlength: 80, 'aria-label': 'Service name' }), desc = h('textarea', { maxlength: 300, rows: 3, 'aria-label': 'Short description' });
       var price = input(v ? v.price_cents / 100 : '', { type: 'number', min: 5, max: 2000, step: '0.01', 'aria-label': 'Your price in dollars' });
       var mins = input(v ? v.duration_minutes : 30, { type: 'number', min: 15, max: 720, step: 15, 'aria-label': 'Length in minutes' });
       var night = h('input', { type: 'checkbox' }); night.checked = !!(v && v.overnight);
+      desc.value = (v && v.description) || '';
       function save(remove) {
         rpc('porchlight_site_service_save', { p: { id: v ? v.id : null, name: name.value, description: desc.value, price_cents: Math.round(Number(price.value) * 100), duration_minutes: Number(mins.value), overnight: night.checked, remove: !!remove } })
           .then(load).catch(fail);
       }
-      return add(h('div', { class: 'item' }), add(h('div', { class: 'grid', style: 'flex:1 1 100%' }), field('Service', name), field('Description', desc), field('Your price ($)', price), field('Minutes', mins), add(h('label', { class: 'check' }), night, h('span', { text: 'Overnight stay' }))),
+      var pick = null;
+      if (!v) {
+        pick = h('select', { 'aria-label': 'Choose a service' }, [h('option', { value: '', text: 'Choose a service…' })].concat(TEMPLATES.map(function (t, i) {
+          return h('option', { value: String(i), text: t[0] });
+        }), [h('option', { value: 'own', text: 'Something else (write your own)' })]));
+        pick.addEventListener('change', function () {
+          var t = TEMPLATES[pick.value] || ['', '', 30, false];
+          name.value = t[0]; desc.value = t[1]; mins.value = t[2]; night.checked = t[3];
+        });
+      }
+      return add(h('div', { class: 'item' }), add(h('div', { class: 'grid', style: 'flex:1 1 100%' }),
+        pick ? add(h('div', { class: 'wide' }), field('Add a service', pick, 'Pick one, then change any of the words to suit you')) : null, field('Service', name), field('Description', desc), field('Your price ($)', price), field('Minutes', mins), add(h('label', { class: 'check' }), night, h('span', { text: 'Overnight stay' }))),
         add(h('div', { class: 'acts' }), button(v ? 'Save' : 'Add service', function () { save(false); }, 'sm'), v ? button('Remove', function () { save(true); }, 'sm ghost') : null));
     }
     d.services.forEach(function (v) { box.appendChild(row(v)); });

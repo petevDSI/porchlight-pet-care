@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pet sitting</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap">
 <link rel="stylesheet" href="/assets/porchlight.css">
+<link rel="stylesheet" href="/assets/site.css">
 </head>
-<body>
-<header class="topbar"><div class="in"><span class="brand"><b id="biz">Pet sitting</b></span></div></header>
-<main class="page narrow stack" id="app" aria-live="polite"><p class="muted">Loading…</p></main>
-<p class="small muted" style="text-align:center;padding:0 20px 40px">Powered by <a href="/">Porchlight</a></p>
+<body class="sitter">
+<header class="topbar"><div class="in"><span class="brand"><img id="logo" alt="" hidden><b id="biz">Pet sitting</b></span><a class="btn sm" id="cta" href="#book" hidden>Book a visit</a></div></header>
+<main id="app" aria-live="polite"><p class="muted page narrow">Loading…</p></main>
+<footer class="foot" id="foot"><p class="by">Powered by <a href="/">Porchlight</a></p></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js"></script>

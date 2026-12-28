@@ -1,0 +1,121 @@
+\set ON_ERROR_STOP 1
+create or replace function public.expect_error(q text, pattern text) returns void language plpgsql as $$
+begin
+  begin execute q; exception when others then
+    if sqlerrm ~* pattern then return; end if;
+    raise exception 'wrong error for %: %', q, sqlerrm;
+  end;
+  raise exception 'expected error "%" from %', pattern, q;
+end $$;
+
+-- signups closed: a member of the public cannot create a site, staff can
+set test.email = 'jane@example.com';
+select expect_error($$select porchlight_site_save('{"slug":"janes-pets","business_name":"Jane","accept_terms":true}')$$, 'not open');
+update porchlight_site_settings set signups_open = true;
+select expect_error($$select porchlight_site_save('{"slug":"portal","business_name":"Jane","accept_terms":true}')$$, 'reserved');
+select expect_error($$select porchlight_site_save('{"slug":"J ane","business_name":"Jane","accept_terms":true}')$$, 'page name');
+select expect_error($$select porchlight_site_save('{"slug":"janes-pets","business_name":"Jane"}')$$, 'terms');
+select porchlight_site_save('{"slug":"Janes-Pets","business_name":"Jane''s Pet Care","accept_terms":true}') as jane \gset
+select porchlight_site_service_save('{"name":"Dog walk","price_cents":3000}') as walk \gset
+select expect_error($$select porchlight_site_service_save('{"name":"Free","price_cents":0}')$$, 'between');
+
+-- unpublished: owner previews, public sees nothing
+do $$ begin assert porchlight_site_public('janes-pets') is not null; end $$;
+set test.email = '';
+do $$ begin assert porchlight_site_public('janes-pets') is null; end $$;
+set test.email = 'jane@example.com';
+select porchlight_site_save('{"slug":"janes-pets","business_name":"Jane''s Pet Care","published":true}');
+
+-- fee is added on top, price comes from the database
+set test.email = '';
+do $$ declare j jsonb := porchlight_site_public('JANES-PETS'); begin
+  assert (j->'services'->0->>'total_cents')::int = 3300, 'total should be 3300';
+end $$;
+select jsonb_build_object('slug','janes-pets','service_id',:'walk','start_at', (select porchlight_site_slots('janes-pets', :'walk', current_date + 3) limit 1),'name','Cal','email','Cal@x.com',
+  'phone','1','address','1 Main','agreed',true,'price_cents',1) as req \gset
+select porchlight_site_request(:'req'::jsonb) as rid \gset
+select set_config('test.rid', :'rid', false), set_config('test.req', :'req', false), set_config('test.walk', :'walk', false);
+do $$ declare r porchlight_site_requests; begin
+  select * into r from porchlight_site_requests;
+  assert r.price_cents = 3000 and r.fee_cents = 300 and r.total_cents = 3300 and r.status = 'requested';
+end $$;
+select expect_error(format('select porchlight_site_request(%L)', current_setting('test.req')::jsonb || '{"agreed":false}'), 'agreement');
+select expect_error(format('select porchlight_site_request(%L)', current_setting('test.req')::jsonb || '{"start_at":"2000-01-01"}'), 'no longer open');
+
+-- another sitter cannot see or touch Jane's data
+set test.email = 'mallory@example.com';
+select porchlight_site_save('{"slug":"mallory","business_name":"M","accept_terms":true,"published":true}');
+select expect_error(format('select porchlight_site_set_status(%L, ''accepted'')', current_setting('test.rid')), 'not found');
+select expect_error(format('select porchlight_site_service_save(%L)', jsonb_build_object('id', current_setting('test.walk'), 'name','x','price_cents',500)), 'not found');
+select expect_error($$select porchlight_site_save('{"slug":"janes-pets","business_name":"M"}')$$, 'taken');
+do $$ begin assert jsonb_array_length(porchlight_site_mine()->'requests') = 0; end $$;
+select expect_error(format('select porchlight_site_request(%L)', current_setting('test.req')::jsonb || '{"slug":"mallory"}'), 'choose a service');
+
+-- status rules and the payment link
+set test.email = 'jane@example.com';
+select expect_error(format('select porchlight_site_set_status(%L, ''completed'')', current_setting('test.rid')), 'cannot');
+select porchlight_site_set_status(:'rid', 'accepted');
+select expect_error(format('select porchlight_site_set_status(%L, ''paid'')', current_setting('test.rid')), 'cannot');
+do $$ declare t uuid; begin
+  select pay_token into t from porchlight_site_requests;
+  assert (porchlight_site_pay_info(t)->>'can_pay')::boolean = false, 'no stripe yet';
+  update porchlight_sites set charges_enabled = true where slug = 'janes-pets';
+  assert (porchlight_site_pay_info(t)->>'can_pay')::boolean = true;
+  assert not (porchlight_site_mine()->'site' ? 'stripe_account_id');
+  assert not has_table_privilege('anon', 'porchlight_sites', 'select');
+  assert not has_table_privilege('authenticated', 'porchlight_site_requests', 'select');
+  assert not has_function_privilege('anon', 'porchlight_site_mine()', 'execute');
+end $$;
+
+-- availability: the accepted 8:00 visit is gone, the next opening is 8:30; days off close the day
+do $$ declare w uuid := current_setting('test.walk')::uuid; d date := current_date + 3; begin
+  assert (select to_char(min(x) at time zone 'America/New_York', 'HH24:MI') from porchlight_site_slots('janes-pets', w, d) x) = '08:30';
+  assert d in (select porchlight_site_open_days('janes-pets', w, current_date));
+  perform porchlight_site_day_off(d, true);
+  assert not exists (select 1 from porchlight_site_slots('janes-pets', w, d));
+  perform porchlight_site_day_off(d, false);
+  perform porchlight_site_hours_save(jsonb_build_array(jsonb_build_object('dow', extract(dow from d)::int, 'start', '09:00', 'end', '10:00')));
+  assert (select count(*) from porchlight_site_slots('janes-pets', w, d)) = 2;
+  assert not exists (select 1 from porchlight_site_slots('janes-pets', w, d + 1));
+  perform porchlight_site_hours_save((select jsonb_agg(jsonb_build_object('dow', g, 'start', '08:00', 'end', '18:00')) from generate_series(0,6) g));
+end $$;
+select porchlight_site_service_save('{"name":"Overnight","price_cents":7000,"overnight":true}') as night \gset
+select set_config('test.night', :'night', false);
+do $$ begin assert (select count(*) from porchlight_site_slots('janes-pets', current_setting('test.night')::uuid, current_date + 5)) = 1; end $$;
+-- two requests for one time: only one can be accepted
+select porchlight_site_slots('janes-pets', :'walk', current_date + 4) as t4 limit 1 \gset
+select porchlight_site_request(:'req'::jsonb || jsonb_build_object('start_at', :'t4')) as a \gset
+select porchlight_site_request(:'req'::jsonb || jsonb_build_object('start_at', :'t4', 'email', 'dee@x.com')) as b \gset
+select porchlight_site_set_status(:'a', 'accepted');
+select expect_error(format('select porchlight_site_set_status(%L, ''accepted'')', :'b'), 'already have');
+
+-- emails: request -> sitter and client; accepted -> client with link
+do $$ begin
+  assert (select count(*) from porchlight_site_emails where subject like 'New visit request%') = 3;
+  assert exists (select 1 from porchlight_site_emails where to_email = 'cal@x.com' and body like '%?pay=%');
+  assert (select count(*) from porchlight_site_email_claim()) > 0;
+  assert (select count(*) from porchlight_site_email_claim()) = 0, 'claimed mail is not handed out twice';
+  assert not has_function_privilege('anon', 'porchlight_site_email_claim()', 'execute');
+  assert not has_function_privilege('authenticated', 'porchlight_site_email_claim()', 'execute');
+  assert not has_table_privilege('anon', 'porchlight_site_points', 'select');
+end $$;
+
+-- GPS: only the owner records; the private link sees it
+select expect_error(format('select porchlight_site_walk_start(%L)', :'a'), 'day it happens');
+update porchlight_site_requests set start_at = now(), end_at = now() + interval '30 minutes' where id = :'a';
+select porchlight_site_walk_start(:'a') as w \gset
+select porchlight_site_walk_point(:'w', 35.24, -81.03);
+set test.email = 'mallory@example.com';
+select expect_error(format('select porchlight_site_walk_point(%L, 1, 1)', :'w'), 'ended');
+select expect_error(format('select porchlight_site_walk_start(%L)', :'a'), 'not found');
+select porchlight_site_walk_end(:'w');
+select set_config('test.a', :'a', false), set_config('test.w', :'w', false);
+do $$ declare j jsonb; begin
+  select porchlight_site_walk_view(pay_token) into j from porchlight_site_requests where id = current_setting('test.a')::uuid;
+  assert (j->>'live')::boolean and jsonb_array_length(j->'points') = 1, 'others cannot end the walk';
+end $$;
+set test.email = 'jane@example.com';
+do $$ begin assert porchlight_site_mine()->'open_walk'->>'id' = current_setting('test.w'); end $$;
+select porchlight_site_walk_end(:'w');
+select expect_error(format('select porchlight_site_walk_point(%L, 1, 1)', :'w'), 'ended');
+\echo SITE TESTS PASSED

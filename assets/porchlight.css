@@ -142,3 +142,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy)}
 .row.hours input[type=time] { flex: 1 1 0; min-width: 0; width: 0; padding-left: 6px; padding-right: 4px; }
 .leaflet-tooltip.zip-label { background: none; border: 0; box-shadow: none; padding: 0; font-weight: 700; font-size: .75rem; color: #14233B; pointer-events: none; }
 .leaflet-tooltip.zip-label::before { display: none; }
+
+/* Example text in the sitter dashboard: lighter than typed text */
+#app ::placeholder{color:#8A94A6;font-weight:400;font-style:italic;opacity:1}

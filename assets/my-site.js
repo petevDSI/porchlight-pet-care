@@ -329,6 +329,42 @@
     return box;
   }
 
+  function badges(d_site) {
+    var box = panel('Badges'), body = h('div', { class: 'stack' }, h('p', { class: 'muted', text: 'Loading…' }));
+    add(box, h('p', { class: 'small muted', text: 'Badges show on your page after Porchlight has reviewed them. Files are private: only you and Porchlight can see them.' }), body);
+    var user = d_site.id;
+    rpc('porchlight_site_badges_mine').then(function (m) {
+      P.clear(body);
+      [['insurance', 'Insured', 'Certificate of pet-sitter liability insurance'], ['bond', 'Bonded', 'Bond certificate']].forEach(function (k) {
+        var last = m.documents.filter(function (x) { return x.kind === k[0]; })[0];
+        var state = m.badges[k[0]] ? 'Badge is on, good through ' + m.badges[k[0]] + '.' : '';
+        if (last && last.status === 'pending') state += ' Waiting for review.';
+        if (last && last.status === 'rejected') state += ' Not accepted' + (last.note ? ': ' + last.note : '.');
+        var file = h('input', { type: 'file', accept: 'application/pdf,image/jpeg,image/png' });
+        file.addEventListener('change', function () {
+          var f = file.files[0];
+          if (!f) return;
+          var ext = { 'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png' }[f.type];
+          if (!ext || f.size > 10485760) return P.toast('Use a PDF, JPG or PNG under 10 MB.');
+          var path = user + '/' + P.uuid() + ext;
+          sb.storage.from('porchlight-site-docs').upload(path, f, { contentType: f.type }).then(function (r) {
+            if (r.error) throw r.error; return rpc('porchlight_site_doc_submit', { p_kind: k[0], p_path: path });
+          }).then(function () { P.toast('Sent for review'); load(); }).catch(fail);
+        });
+        add(body, field(k[1] + ' badge: upload your ' + k[2].toLowerCase(), file, state.trim() || 'PDF or photo, under 10 MB'));
+      });
+      add(body, h('h3', { text: 'Background check badge' }));
+      if (m.badges.background) return add(body, say('Badge is on. Checked ' + m.badges.background + ', good for 12 months.'));
+      if (m.check_status === 'requested') return add(body, say('Request received. We will email you the fee and next steps.'));
+      var ok = h('input', { type: 'checkbox' });
+      add(body, h('p', { class: 'small', text: 'Porchlight runs the check for a fee. We email you the price before anything is run or charged.' }),
+        h('p', { class: 'small' }, h('a', { href: '/legal/background-check-disclosure', target: '_blank', rel: 'noopener', text: 'Read the Background Check Disclosure' })),
+        add(h('label', { class: 'check' }), ok, h('span', { text: 'I have read the disclosure and authorize Porchlight and its consumer reporting agency to obtain a background report about me.' })),
+        button('Request background check', function () { rpc('porchlight_site_check_request', { p_authorize: ok.checked }).then(function () { load(); }).catch(fail); }, 'sm'));
+    }).catch(function () { P.clear(body); add(body, h('p', { class: 'muted', text: 'Badges are not open yet.' })); });
+    return box;
+  }
+
   function requests(d) {
     var box = panel('Requests');
     if (!d.requests.length) return add(box, h('p', { class: 'muted', text: 'No requests yet.' }));
@@ -373,7 +409,7 @@
         P.clear(app);
         if (!d.site && !d.can_create) return app.appendChild(add(panel('Coming soon'), h('p', { text: 'New sitter pages are not open yet. Email hello@porchlightpetcare.com to be told when they are.' })));
         if (!d.site) return app.appendChild(siteForm(d));
-        add(app, requests(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), feeChoice(d), payments(d));
+        add(app, requests(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), feeChoice(d), payments(d), badges(d.site));
         if (d.open_walk) startWatch(d.open_walk.id);
       }).catch(function (e) { P.clear(app).appendChild(say(P.errMsg(e), true)); });
     });

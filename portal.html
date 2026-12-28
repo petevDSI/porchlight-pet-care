@@ -778,7 +778,7 @@
 
   /* ---- staff side: roster, assigning, payouts ---- */
   function sittersNav(current) {
-    var items = [['apps', 'Applications'], ['roster', 'Roster'], ['payouts', 'Payouts']];
+    var items = [['apps', 'Applications'], ['roster', 'Roster'], ['payouts', 'Payouts'], ['badges', 'Badges']];
     var row = h('div', { class: 'row', style: 'margin-bottom:14px' });
     items.forEach(function (it) {
       row.appendChild(h('a', { class: 'btn sm' + (current === it[0] ? '' : ' ghost'), href: '#/sitters' + (it[0] === 'apps' ? '' : '?v=' + it[0]), text: it[1] }));
@@ -789,6 +789,7 @@
     var v = query.get('v');
     if (v === 'roster') return staffRoster();
     if (v === 'payouts') return staffPayouts();
+    if (v === 'badges') return staffBadges();
     if (v === 'hours' && query.get('id')) return staffSitterHours(query.get('id'));
     return staffSitters(query.get('s') || 'open');
   }
@@ -892,6 +893,40 @@
         h('div', { class: 'row', style: 'margin-top:8px' }, status, save,
           h('a', { class: 'btn ghost sm', href: '#/sitters?v=hours&id=' + s.id, text: 'Hours, days off & photo' })),
         h('div', { style: 'margin-top:8px' }, notes)));
+  }
+
+  function staffBadges() {
+    var root = page();
+    root.appendChild(staffTabs('sitters'));
+    root.appendChild(h('h1', { class: 'display', style: 'font-size:30px;margin-bottom:6px', text: 'Sitter page badges' }));
+    root.appendChild(sittersNav('badges'));
+    var box = h('div', { class: 'list' }, h('p', { class: 'muted', text: 'Loading…' }));
+    root.appendChild(box);
+    function done() { P.toast('Saved'); staffBadges(); }
+    function err(e) { P.toast(P.errMsg(e)); }
+    function btn(text, fn, cls) { return h('button', { type: 'button', class: 'btn sm' + (cls || ''), text: text, onclick: fn }); }
+    sb.rpc('porchlight_badge_queue').then(guard).then(function (q) {
+      P.clear(box);
+      if (!q.documents.length && !q.checks.length) box.appendChild(h('div', { class: 'empty', text: 'Nothing waiting for review.' }));
+      q.documents.forEach(function (d) {
+        var until = h('input', { type: 'date', 'aria-label': 'Certificate runs out on', style: 'max-width:180px' });
+        var note = h('input', { type: 'text', 'aria-label': 'Reason if rejecting', placeholder: 'Reason if rejecting', style: 'max-width:260px' });
+        function review(ok) { return function () { sb.rpc('porchlight_badge_review_doc', { p_id: d.id, p_approve: ok, p_expires: until.value || null, p_note: note.value }).then(guard).then(done).catch(err); }; }
+        box.appendChild(h('div', { class: 'item' }, h('div', { class: 'main' }, h('strong', { text: d.business + ': ' + d.kind }), h('div', { class: 'small', text: d.email }),
+          h('div', { class: 'row small' }, btn('Open file', function () {
+            var w = window.open('', '_blank');
+            sb.storage.from('porchlight-site-docs').createSignedUrl(d.path, 300).then(function (r) { if (r.error) { if (w) w.close(); return err(r.error); } if (w) w.location = r.data.signedUrl; });
+          }, ' ghost'), h('span', { text: 'Runs out on' }), until, btn('Approve', review(true)), note, btn('Reject', review(false), ' ghost')))));
+      });
+      q.checks.forEach(function (c) {
+        function review(ok) { return function () {
+          if (!confirm(ok ? 'Mark as passed? The badge goes on their page.' : 'Mark as not passed? Law requires notices to the sitter before and after turning someone down on a report.')) return;
+          sb.rpc('porchlight_badge_review_check', { p_id: c.id, p_passed: ok }).then(guard).then(done).catch(err);
+        }; }
+        box.appendChild(h('div', { class: 'item' }, h('div', { class: 'main' }, h('strong', { text: c.business + ': background check' }), h('div', { class: 'small', text: c.email }),
+          h('div', { class: 'row small' }, btn('Passed', review(true)), btn('Not passed', review(false), ' ghost')))));
+      });
+    }).catch(function (e) { P.clear(box).appendChild(notice('err', P.errMsg(e))); });
   }
 
   function staffPayouts() {

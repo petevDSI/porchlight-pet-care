@@ -186,6 +186,14 @@
     var area = d.area ? 'Serving ' + d.area : '';
     if (d.logo_path) { var logo = document.getElementById('logo'); logo.src = photo(d.logo_path); logo.hidden = false; }
     document.getElementById('cta').hidden = !services.length;
+    var trust = h('div', { class: 'wrap trust' }, h('span', { class: 'small muted', text: 'Independent sitter, running their own business.' }));
+    app.appendChild(trust);
+    sb.rpc('porchlight_site_badges', { p_slug: d.slug }).then(function (r) {
+      var b = r.data || {};
+      [[b.insurance, 'Insured'], [b.bond, 'Bonded'], [b.background, 'Background checked']].forEach(function (x) {
+        if (x[0]) trust.appendChild(h('span', { class: 'badge', text: '✓ ' + x[1], title: x[1] === 'Background checked' ? 'Checked ' + x[0] : 'Certificate reviewed by Porchlight, good through ' + x[0] }));
+      });
+    });
     if (preview) app.appendChild(h('p', { class: 'ribbon', role: 'status', text: 'Preview: only you can see this page until you publish it.' + (sample ? ' Services marked Sample are examples.' : '') }));
 
     app.appendChild(h('section', { class: 'hero' }, h('div', { class: 'wrap' },

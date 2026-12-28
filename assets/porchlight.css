@@ -145,3 +145,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy)}
 
 /* Example text in the sitter dashboard: lighter than typed text */
 #app ::placeholder{color:#8A94A6;font-weight:400;font-style:italic;opacity:1}
+
+.trust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:12px;padding-bottom:12px}
+.badge{border:1px solid var(--navy);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}

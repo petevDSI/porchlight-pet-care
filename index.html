@@ -202,6 +202,11 @@ details p{margin-top:12px;color:var(--ink)}
 .foot-cols a:hover{color:var(--white)}
 .foot-base{padding-top:22px;border-top:1px solid #33405A;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .foot-base a{color:var(--soft)}
+.paths{display:flex;flex-direction:column;gap:14px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0}
+.path label{font-weight:700;width:100%}
+.find-row{display:flex;gap:10px;width:100%;max-width:460px}
+.find-row input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -221,6 +226,7 @@ details p{margin-top:12px;color:var(--ink)}
 <a href="#pricing">Pricing</a>
 <a href="#area">Service area</a>
 <a href="#faq">FAQ</a>
+<a href="/for-sitters">For sitters</a>
 <a href="/portal">Client login</a>
 <a class="btn btn-navy" href="#booking">Book a visit</a>
 </nav>
@@ -234,10 +240,15 @@ details p{margin-top:12px;color:var(--ink)}
 <div class="hero-copy">
 <p class="eyebrow">Belmont · Mt. Holly · Cramerton · Lake Wylie</p>
 <h1 class="display">Care we'd trust with our own pets.</h1>
-<p class="lede">Dog walking, pet sitting, overnight stays and home check-ins, done in your home by a sitter you've met first. Your pets keep their couch, their beds and their routine.</p>
-<div class="cta-row">
-<a class="btn btn-amber" href="#booking">Book a visit</a>
-<a class="btn btn-ghost" href="#pricing">See services &amp; pricing</a>
+<p class="lede">Dog walking, pet sitting, overnight stays and home check-ins, done in your home. Your pets keep their couch, their beds and their routine.</p>
+<div class="paths">
+<div class="path"><a class="btn btn-amber" href="#booking">Find a sitter</a><span>See open times near you. More local sitters coming.</span></div>
+<form class="path" id="find-page" novalidate>
+<label for="find-name">Already have a sitter? Enter their page name</label>
+<div class="find-row"><input id="find-name" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="janes-pet-sitting"><button class="btn btn-navy" type="submit">Go</button></div>
+<span id="find-msg" role="status"></span>
+</form>
+<p class="path">Pet sitter? <a href="/for-sitters"><b>Join our team or get your own page</b></a></p>
 </div>
 <ul class="ticks">
 <li><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#14233B"/><path d="m6 10.4 2.6 2.6L14 7.6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Insured &amp; bonded</li>
@@ -653,7 +664,7 @@ details p{margin-top:12px;color:var(--ink)}
 <p class="display" style="font-size:24px;color:#fff">Porchlight Pet &amp; Home Care</p>
 <p style="margin-top:8px">Dog walking, pet sitting and home care in Belmont, NC and nearby.</p>
 </div>
-<div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Blog</a><a href="/testimonials">Reviews</a><a href="/intake">New client form</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
+<div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Blog</a><a href="/testimonials">Reviews</a><a href="/intake">New client form</a><a href="/for-sitters">For sitters</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
 <div><h4>Services</h4><a href="/services/overnight-pet-sitting">Overnight stays</a><a href="/services/dog-walking">Dog walking</a><a href="/services/drop-in-visits">Drop-in visits</a><a href="/services/cat-sitting">Cat sitting</a><a href="/services/exotic-pet-sitting">Birds, reptiles and fish</a><a href="/services/home-check-ins">Home check-ins</a><a href="/services/pet-taxi">Pet taxi</a><a href="/services/flight-companion">Flight companion</a><a href="/services/pet-transport">Pet transport</a></div>
 <div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a><p style="padding:4px 0">Belmont, NC 28012</p></div>
 </div>
@@ -1293,5 +1304,19 @@ details p{margin-top:12px;color:var(--ink)}
 </script>
 <script src="/assets/testimonials-data.js"></script>
 <script src="/assets/testimonials.js"></script>
+<script>
+document.getElementById('find-page').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var msg = document.getElementById('find-msg');
+  // Accepts a page name, a business name or a pasted link.
+  var v = document.getElementById('find-name').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^(www\.)?porchlightpetcare\.com\/?/, '').replace(/[?#].*$/, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (v.length < 3) { msg.textContent = 'Enter the name your sitter gave you.'; return; }
+  msg.textContent = 'Looking…';
+  api('rpc/porchlight_site_public', { body: { p_slug: v } }).then(function (page) {
+    if (page && page.live) location.href = '/' + page.slug;
+    else msg.textContent = 'We could not find that page. Check the spelling, or ask your sitter for their link.';
+  }).catch(function () { msg.textContent = 'That did not work. Please try again.'; });
+});
+</script>
 </body>
 </html>

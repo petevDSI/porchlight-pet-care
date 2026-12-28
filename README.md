@@ -122,3 +122,15 @@ Pet taxi is metered like a cab. Rates live in the table `porchlight_taxi_rates` 
 - The vet section asks whether Porchlight may confirm records with the vet (`vet_records_ok`).
 - Database changes are in `supabase/migrations/20261112_vaccination_records.sql`.
 
+
+## Sitter sites (test mode, not live yet)
+
+Each sitter can run a page at `/<page-name>` and manage it at `/my-site`. Clients request a visit, the sitter accepts and sends the payment link, and the client pays the sitter's price plus `porchlight_site_settings.fee_pct` (10%). Separate from the marketplace tables and payments.
+
+To switch on, in order:
+1. Apply `supabase/migrations/20261228_sitter_sites.sql` and `20261229_sitter_site_photos.sql`.
+2. In Stripe (test mode), turn on Connect. Deploy the `porchlight-sites` function with JWT verification off, and set `STRIPE_SITES_SECRET_KEY`, `STRIPE_SITES_WEBHOOK_SECRET` (Connect webhook on connected accounts, `checkout.session.completed`) and `SITE_URL`.
+3. Add `https://porchlightpetcare.com/my-site` to Supabase Auth redirect URLs, then merge.
+4. Staff can create a site to test. `update porchlight_site_settings set signups_open = true;` only after independent-business terms are reviewed. Live Stripe keys are refused until `STRIPE_SITES_LIVE=yes`.
+
+Tests: `supabase/tests/run_sites_tests.sh`, `node --test supabase/functions/porchlight-sites/lib.test.ts`.

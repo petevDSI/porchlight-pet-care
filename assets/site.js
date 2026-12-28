@@ -64,15 +64,6 @@
     return { el: box, value: function () { return chosen; }, reload: draw };
   }
 
-  function leaflet() {
-    if (window.L) return Promise.resolve();
-    var base = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
-    document.head.appendChild(h('link', { rel: 'stylesheet', href: base + 'leaflet.min.css' }));
-    return new Promise(function (ok, no) {
-      var s = h('script', { src: base + 'leaflet.min.js' }); s.onload = ok; s.onerror = no; document.head.appendChild(s);
-    });
-  }
-
   // The client's map of the sitter's walk, refreshed while it is going.
   function track(token, after) {
     var box = panel(h('h2', { text: 'Walk tracking' })), note = h('p', { class: 'muted' }), el = h('div', { class: 'map' }), map, line, dot;
@@ -85,7 +76,7 @@
         note.textContent = (w.live ? 'Started at ' : 'Finished. Started at ') + P.fmtTime(w.started_at) + (w.points.length ? '' : '. Waiting for the first location.');
         if (w.live) setTimeout(tick, 15000); else setTimeout(tick, 60000);
         if (!w.points.length) return;
-        leaflet().then(function () {
+        P.leaflet().then(function () {
           var last = w.points[w.points.length - 1];
           if (!map) {
             map = window.L.map(el).setView(last, 16);

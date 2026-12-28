@@ -62,11 +62,77 @@
     }, 'sm'));
   }
 
+  // ZIP boundaries come from the U.S. Census Bureau (ZIP Code Tabulation Areas, close to but not exactly USPS ZIPs).
+  var CENSUS = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/PUMA_TAD_TAZ_UGA_ZCTA/MapServer/1/query?';
+  function census(params) {
+    return fetch(CENSUS + new URLSearchParams(params)).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (j) { if (j.error) throw new Error(); return j.features || []; });
+  }
+
+  function zipMap(text) {
+    var el = h('div', { class: 'map' }), note = h('p', { class: 'small muted', role: 'status' });
+    var start = input((text.value.match(/\d{5}/) || [''])[0], { inputmode: 'numeric', maxlength: 5, placeholder: 'Your ZIP', 'aria-label': 'ZIP code to center the map' });
+    var map, shapes = {}, wait;
+    function chosen() { return text.value.split(/[\s,;]+/).filter(Boolean); }
+    function paint() {
+      var on = chosen();
+      Object.keys(shapes).forEach(function (z) {
+        var yes = on.indexOf(z) >= 0;
+        shapes[z].setStyle({ color: yes ? '#14233B' : '#8a93a5', weight: yes ? 2 : 1, fillColor: yes ? '#E8A33D' : '#8a93a5', fillOpacity: yes ? 0.55 : 0.08 });
+      });
+    }
+    function toggle(z) {
+      var on = chosen(), i = on.indexOf(z);
+      if (i < 0) on.push(z); else on.splice(i, 1);
+      text.value = on.sort().join(', '); paint();
+      note.textContent = (i < 0 ? 'Added ' : 'Removed ') + z + '. ' + on.length + ' chosen. Tap Save area when done.';
+    }
+    function nearby() {
+      if (map.getZoom() < 10) { note.textContent = 'Zoom in to see ZIP codes.'; return; }
+      var b = map.getBounds();
+      census({ geometry: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(','), geometryType: 'esriGeometryEnvelope', inSR: 4326, outSR: 4326,
+        spatialRel: 'esriSpatialRelIntersects', outFields: 'ZCTA5', maxAllowableOffset: 0.0005, geometryPrecision: 5, f: 'geojson' }).then(function (list) {
+        list.forEach(function (f) {
+          var z = f.properties.ZCTA5;
+          if (shapes[z]) return;
+          shapes[z] = window.L.geoJSON(f).addTo(map).on('click', function () { toggle(z); })
+            .bindTooltip(z, { permanent: true, direction: 'center', className: 'zip-label' });
+        });
+        paint();
+        note.textContent = 'Tap a ZIP code to add or remove it.';
+      }).catch(function () { note.textContent = 'The map of ZIP codes could not load. You can still type them in.'; });
+    }
+    function show(center) {
+      P.leaflet().then(function () {
+        el.hidden = false;
+        if (!map) {
+          map = window.L.map(el).setView(center, 11);
+          window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors · ZIP areas: U.S. Census Bureau' }).addTo(map);
+          map.on('moveend', function () { clearTimeout(wait); wait = setTimeout(nearby, 400); });
+        } else map.setView(center, 11);
+        map.invalidateSize(); nearby();
+      }).catch(function () { note.textContent = 'The map could not load. You can still type ZIP codes in.'; });
+    }
+    function find() {
+      var z = start.value.trim();
+      if (!/^\d{5}$/.test(z)) { note.textContent = 'Enter a 5-digit ZIP code.'; return; }
+      note.textContent = 'Loading the map…';
+      census({ where: "ZCTA5='" + z + "'", outFields: 'INTPTLAT,INTPTLON', returnGeometry: false, f: 'json' }).then(function (list) {
+        if (!list.length) { note.textContent = 'That ZIP code is not on the Census map. Try one next to it.'; return; }
+        show([Number(list[0].attributes.INTPTLAT), Number(list[0].attributes.INTPTLON)]);
+      }).catch(function () { note.textContent = 'The map could not load. You can still type ZIP codes in.'; });
+    }
+    el.hidden = true;
+    text.addEventListener('input', paint);
+    if (start.value) setTimeout(find, 0);
+    return h('div', { class: 'stack' }, h('div', { class: 'row' }, start, button('Show map', find, 'sm ghost')), note, el);
+  }
+
   function areas(d) {
-    var box = add(panel('Service area'), h('p', { class: 'small muted', text: 'List the ZIP codes you serve. Clients outside them cannot send a request. Leave empty for no limit.' }));
+    var box = add(panel('Service area'), h('p', { class: 'small muted', text: 'Tap ZIP codes on the map, or type them below. Clients outside them cannot send a request. Leave empty for no limit.' }));
     var z = h('textarea', { rows: 3, 'aria-label': 'ZIP codes you serve', placeholder: '28012, 28120' });
     z.value = (d.site.zips || []).join(', ');
-    return add(box, z, button('Save area', function () {
+    return add(box, zipMap(z), z, button('Save area', function () {
       rpc('porchlight_site_zips_save', { p_zips: z.value }).then(function () { P.toast('Service area saved'); load(); }).catch(fail);
     }, 'sm'));
   }

@@ -193,17 +193,17 @@
   function siteForm(d) {
     var s = d.site || {};
     var f = {
-      business_name: input(s.business_name, { maxlength: 80 }), slug: input(s.slug, { maxlength: 40 }),
-      headline: input(s.headline, { maxlength: 140 }), area: input(s.area, { maxlength: 200 }),
-      contact_email: input(s.contact_email, { type: 'email', maxlength: 200 }), color: input(s.color || '#14233B', { type: 'color' }),
-      about: h('textarea', { maxlength: 3000 })
+      business_name: input(s.business_name, { maxlength: 80, placeholder: 'Jane’s Pet Sitting' }), slug: input(s.slug, { maxlength: 40, placeholder: 'janes-pet-sitting' }),
+      headline: input(s.headline, { maxlength: 140, placeholder: 'Loving care for your pets at home' }), area: input(s.area, { maxlength: 200, placeholder: 'Belmont, Cramerton, Mount Holly' }),
+      contact_email: input(s.contact_email, { type: 'email', maxlength: 200, placeholder: 'jane@example.com' }), color: input(s.color || '#14233B', { type: 'color' }),
+      about: h('textarea', { maxlength: 3000, rows: 5, placeholder: 'Hi, I’m Jane. I’ve cared for dogs and cats for 8 years. I offer walks, drop-in visits and overnight stays, and I send a photo update after every visit.' })
     };
     f.about.value = s.about || '';
     var pub = h('input', { type: 'checkbox' }); pub.checked = !!s.published;
     var terms = h('input', { type: 'checkbox' });
     var msg = say('', true); msg.hidden = true;
     var box = add(panel(d.site ? 'Your page' : 'Create your page'),
-      add(h('div', { class: 'grid' }), field('Business name', f.business_name), field('Page name', f.slug, 'porchlightpetcare.com/your-name'),
+      add(h('div', { class: 'grid' }), field('Business name', f.business_name), field('Page name', f.slug, 'porchlightpetcare.com/(your name or business)'),
         field('Headline', f.headline), field('Towns you serve', f.area), field('Email shown to clients', f.contact_email), field('Color', f.color, 'Darker colors work best')),
       field('About you', f.about),
       d.site ? add(h('label', { class: 'check' }), pub, h('span', { text: 'Publish my page' })) : add(h('label', { class: 'check' }), terms,

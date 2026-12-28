@@ -140,3 +140,6 @@ Added: availability calendar (weekly hours, days off, no double booking, overnig
 `mail.porchlightpetcare.com` or set `MAIL_FROM`) and GPS walk tracking (works only while the sitter keeps `/my-site` open
 with the screen on; points are deleted after about 30 days). Also apply `20261230_sitter_site_calendar_email_gps.sql`.
 The privacy policy needs a line about walk GPS before signups open.
+
+Sitter service areas: ZIP codes chosen on a map in `/my-site` (boundaries from the U.S. Census TIGERweb ZCTA layer, free,
+no key) or typed in. Apply `20261231_sitter_site_service_areas.sql`.

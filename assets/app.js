@@ -369,4 +369,13 @@
   };
 
   P.errMsg = function (e) { return (e && (e.message || e.error_description)) || 'Something went wrong. Please try again.'; };
+  // Map library, loaded only on pages that show a map.
+  P.leaflet = function () {
+    if (window.L) return Promise.resolve();
+    var base = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+    document.head.appendChild(P.h('link', { rel: 'stylesheet', href: base + 'leaflet.min.css' }));
+    return new Promise(function (ok, no) {
+      var s = P.h('script', { src: base + 'leaflet.min.js' }); s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+  };
 })();

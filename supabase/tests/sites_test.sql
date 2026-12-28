@@ -118,4 +118,19 @@ set test.email = 'jane@example.com';
 do $$ begin assert porchlight_site_mine()->'open_walk'->>'id' = current_setting('test.w'); end $$;
 select porchlight_site_walk_end(:'w');
 select expect_error(format('select porchlight_site_walk_point(%L, 1, 1)', :'w'), 'ended');
+
+-- service area: ZIP list limits who can book
+select expect_error($$select porchlight_site_zips_save('2801')$$, '5-digit');
+do $$ begin assert porchlight_site_zips_save('28012, 28120 28012') = array['28012','28120']; end $$;
+select porchlight_site_slots('janes-pets', :'walk', current_date + 9) as t9 limit 1 \gset
+select expect_error(format('select porchlight_site_request(%L)', :'req'::jsonb || jsonb_build_object('start_at', :'t9', 'email', 'z@x.com')), 'outside');
+select expect_error(format('select porchlight_site_request(%L)', :'req'::jsonb || jsonb_build_object('start_at', :'t9', 'email', 'z@x.com', 'zip', '90210')), 'outside');
+select porchlight_site_request(:'req'::jsonb || jsonb_build_object('start_at', :'t9', 'email', 'z@x.com', 'zip', '28012')) as z \gset
+select set_config('test.z', :'z', false);
+do $$ begin
+  assert (select address from porchlight_site_requests where id = current_setting('test.z')::uuid) = '1 Main 28012';
+  assert porchlight_site_public('janes-pets')->'zips' = '["28012","28120"]'::jsonb;
+  assert not has_function_privilege('anon', 'porchlight_site_zips_save(text)', 'execute');
+end $$;
+select porchlight_site_zips_save('');
 \echo SITE TESTS PASSED

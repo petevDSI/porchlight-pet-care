@@ -140,6 +140,7 @@
       d.photo_path ? h('img', { src: P.SUPABASE_URL + '/storage/v1/object/public/porchlight-site-photos/' + d.photo_path, alt: d.business_name, style: 'border-radius:14px;max-height:360px;width:100%;object-fit:cover' }) : null,
       h('h1', { class: 'display', text: d.headline || d.business_name }),
       d.area ? h('p', { class: 'muted', text: 'Serving ' + d.area }) : null,
+      d.zips && d.zips.length ? h('p', { class: 'small muted', text: 'ZIP codes served: ' + d.zips.join(', ') }) : null,
       d.about ? h('p', { style: 'white-space:pre-line', text: d.about }) : null,
       d.contact_email ? h('p', null, h('a', { href: 'mailto:' + d.contact_email, text: d.contact_email })) : null));
     if (!d.services.length) return app.appendChild(panel(h('p', { text: 'Services are coming soon.' })));
@@ -158,7 +159,7 @@
     var send = h('button', { class: 'btn', type: 'submit', text: 'Send request' });
     [h('h2', { text: 'Request a visit' }),
       h('div', { class: 'grid' }, field('Service', pick), field('Your name', inp('name', 'text', 'name')),
-        field('Email', inp('email', 'email', 'email')), field('Phone', inp('phone', 'tel', 'tel')), field('Address', inp('address', 'text', 'street-address'))),
+        field('Email', inp('email', 'email', 'email')), field('Phone', inp('phone', 'tel', 'tel')), field('Address', inp('address', 'text', 'street-address')), field('ZIP code', inp('zip', 'text', 'postal-code'))),
       cal.el,
       field('About your pets', h('textarea', { name: 'pet_notes', maxlength: 2000 })),
       h('label', { class: 'check' }, agree, h('span', { text: d.business_name + ' is an independent business that provides the care. Porchlight provides this page and takes payment fees. I agree to share these details with the sitter.' })),
@@ -170,6 +171,10 @@
       new FormData(form).forEach(function (v, k) { if (k !== 'agreed') p[k] = v; });
       p.start_at = cal.value();
       if (!p.start_at) { msg.textContent = 'Pick a date and time.'; msg.hidden = false; return; }
+      if (d.zips && d.zips.length && d.zips.indexOf(String(p.zip || '').trim().slice(0, 5)) < 0) {
+        msg.textContent = d.business_name + ' does not serve that ZIP code.' + (d.contact_email ? ' Questions? Email ' + d.contact_email + '.' : '');
+        msg.hidden = false; return;
+      }
       send.disabled = true;
       sb.rpc('porchlight_site_request', { p: p }).then(function (r) {
         send.disabled = false;

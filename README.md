@@ -134,3 +134,9 @@ To switch on, in order:
 4. Staff can create a site to test. `update porchlight_site_settings set signups_open = true;` only after independent-business terms are reviewed. Live Stripe keys are refused until `STRIPE_SITES_LIVE=yes`.
 
 Tests: `supabase/tests/run_sites_tests.sh`, `node --test supabase/functions/porchlight-sites/lib.test.ts`.
+
+Added: availability calendar (weekly hours, days off, no double booking, overnights 6 pm to 8 am), automatic emails
+(queued in `porchlight_site_emails`, sent by `porchlight-sites` through Resend; secret `RESEND_API_KEY`, sender domain
+`mail.porchlightpetcare.com` or set `MAIL_FROM`) and GPS walk tracking (works only while the sitter keeps `/my-site` open
+with the screen on; points are deleted after about 30 days). Also apply `20261230_sitter_site_calendar_email_gps.sql`.
+The privacy policy needs a line about walk GPS before signups open.

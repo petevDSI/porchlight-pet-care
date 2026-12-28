@@ -12,6 +12,87 @@
   function rpc(name, args) { return sb.rpc(name, args).then(function (r) { if (r.error) throw r.error; return r.data; }); }
   function fail(e) { P.toast(P.errMsg(e)); }
 
+  function flush() { sb.functions.invoke('porchlight-sites', { body: { action: 'flush' } }).catch(function () {}); }
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  // GPS: runs only while this page is open with the screen on.
+  var watch = null, lock = null, lastSent = 0, walkId = null;
+  function stopWatch() {
+    if (watch != null) navigator.geolocation.clearWatch(watch);
+    if (lock) lock.release().catch(function () {});
+    watch = null; lock = null; walkId = null;
+  }
+  function keepAwake() { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); }
+  function startWatch(id) {
+    if (walkId === id) return;
+    stopWatch(); walkId = id; lastSent = 0; keepAwake();
+    watch = navigator.geolocation.watchPosition(function (pos) {
+      if (Date.now() - lastSent < 10000) return;
+      lastSent = Date.now();
+      sb.rpc('porchlight_site_walk_point', { p_walk: id, p_lat: pos.coords.latitude, p_lng: pos.coords.longitude }).then(function (r) {
+        if (r.error && /ended/.test(r.error.message)) { stopWatch(); load(); }
+      });
+    }, function () { P.toast('Location is off. Allow location for this site in your phone settings.'); }, { enableHighAccuracy: true, maximumAge: 5000 });
+  }
+  document.addEventListener('visibilitychange', function () { if (walkId && document.visibilityState === 'visible') keepAwake(); });
+  function beginWalk(requestId) {
+    if (!navigator.geolocation) return P.toast('This device cannot share its location.');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      rpc('porchlight_site_walk_start', { p_request: requestId }).then(function (id) {
+        return sb.rpc('porchlight_site_walk_point', { p_walk: id, p_lat: pos.coords.latitude, p_lng: pos.coords.longitude }).then(function () {
+          flush(); startWatch(id); load();
+        });
+      }).catch(fail);
+    }, function () { P.toast('Allow location for this site to track a walk.'); }, { enableHighAccuracy: true, timeout: 20000 });
+  }
+
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function hours(d) {
+    var box = add(panel('Weekly hours'), h('p', { class: 'small muted', text: 'Clients can only request times inside these hours (Eastern). Overnight stays run 6 pm to 8 am on the days you check.' }));
+    var rows = DAYS.map(function (name, dow) {
+      var v = d.hours.filter(function (x) { return x.dow === dow; })[0];
+      var on = h('input', { type: 'checkbox' }); on.checked = !!v;
+      var a = input(v ? v.start : '08:00', { type: 'time', 'aria-label': name + ' opens' }), b = input(v ? v.end : '18:00', { type: 'time', 'aria-label': name + ' closes' });
+      box.appendChild(add(h('div', { class: 'row hours' }), add(h('label', { class: 'check' }), on, h('span', { text: name })), a, b));
+      return { dow: dow, on: on, a: a, b: b };
+    });
+    return add(box, button('Save hours', function () {
+      var p = rows.filter(function (r) { return r.on.checked; }).map(function (r) { return { dow: r.dow, start: r.a.value, end: r.b.value }; });
+      rpc('porchlight_site_hours_save', { p: p }).then(function () { P.toast('Hours saved'); load(); }).catch(fail);
+    }, 'sm'));
+  }
+
+  var month = 0;
+  function calendarPanel(d) {
+    var box = panel('Calendar');
+    function draw() {
+      P.clear(box);
+      var now = new Date(), first = new Date(now.getFullYear(), now.getMonth() + month, 1);
+      var count = {};
+      d.requests.forEach(function (r) {
+        if (['accepted', 'paid', 'completed'].indexOf(r.status) < 0) return;
+        var k = new Date(r.start_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        count[k] = (count[k] || 0) + 1;
+      });
+      add(box, h('h2', { text: 'Calendar' }), add(h('div', { class: 'row' }), button('Earlier', function () { month--; draw(); }, 'sm ghost'),
+        h('b', { text: first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) }), button('Later', function () { month++; draw(); }, 'sm ghost')),
+        h('p', { class: 'small muted', text: 'Numbers are booked visits. Tap a day to mark it off, tap again to open it.' }));
+      var grid = h('div', { class: 'cal' });
+      DAYS.forEach(function (n) { grid.appendChild(h('span', { class: 'dow', text: n.slice(0, 3) })); });
+      for (var b = 0; b < first.getDay(); b++) grid.appendChild(h('span'));
+      var days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      for (var i = 1; i <= days; i++) (function (i) {
+        var key = ymd(new Date(first.getFullYear(), first.getMonth(), i)), off = d.days_off.indexOf(key) >= 0;
+        grid.appendChild(h('button', { type: 'button', class: off ? 'off' : '', 'aria-label': key + (off ? ', day off' : ''),
+          text: i + (count[key] ? ' · ' + count[key] : '') + (off ? ' off' : ''),
+          onclick: function () { rpc('porchlight_site_day_off', { p_day: key, p_off: !off }).then(load).catch(fail); } }));
+      })(i);
+      box.appendChild(grid);
+    }
+    draw();
+    return box;
+  }
+
   function signIn() {
     P.clear(app); document.getElementById('who').hidden = true;
     var email = input('', { type: 'email', autocomplete: 'email', required: true }), pass = input('', { type: 'password', autocomplete: 'current-password', minlength: 8, required: true });
@@ -80,11 +161,13 @@
     function row(v) {
       var name = input(v && v.name, { maxlength: 80, 'aria-label': 'Service name' }), desc = input(v && v.description, { maxlength: 300, 'aria-label': 'Short description' });
       var price = input(v ? v.price_cents / 100 : '', { type: 'number', min: 5, max: 2000, step: '0.01', 'aria-label': 'Your price in dollars' });
+      var mins = input(v ? v.duration_minutes : 30, { type: 'number', min: 15, max: 720, step: 15, 'aria-label': 'Length in minutes' });
+      var night = h('input', { type: 'checkbox' }); night.checked = !!(v && v.overnight);
       function save(remove) {
-        rpc('porchlight_site_service_save', { p: { id: v ? v.id : null, name: name.value, description: desc.value, price_cents: Math.round(Number(price.value) * 100), remove: !!remove } })
+        rpc('porchlight_site_service_save', { p: { id: v ? v.id : null, name: name.value, description: desc.value, price_cents: Math.round(Number(price.value) * 100), duration_minutes: Number(mins.value), overnight: night.checked, remove: !!remove } })
           .then(load).catch(fail);
       }
-      return add(h('div', { class: 'item' }), add(h('div', { class: 'grid', style: 'flex:1 1 100%' }), field('Service', name), field('Description', desc), field('Your price ($)', price)),
+      return add(h('div', { class: 'item' }), add(h('div', { class: 'grid', style: 'flex:1 1 100%' }), field('Service', name), field('Description', desc), field('Your price ($)', price), field('Minutes', mins), add(h('label', { class: 'check' }), night, h('span', { text: 'Overnight stay' }))),
         add(h('div', { class: 'acts' }), button(v ? 'Save' : 'Add service', function () { save(false); }, 'sm'), v ? button('Remove', function () { save(true); }, 'sm ghost') : null));
     }
     d.services.forEach(function (v) { box.appendChild(row(v)); });
@@ -111,7 +194,7 @@
     var box = panel('Requests');
     if (!d.requests.length) return add(box, h('p', { class: 'muted', text: 'No requests yet.' }));
     d.requests.forEach(function (r) {
-      function set(status) { return function () { rpc('porchlight_site_set_status', { p_request: r.id, p_status: status }).then(load).catch(fail); }; }
+      function set(status) { return function () { rpc('porchlight_site_set_status', { p_request: r.id, p_status: status }).then(function () { flush(); load(); }).catch(fail); }; }
       var acts = h('div', { class: 'acts' });
       if (r.status === 'requested') add(acts, button('Accept', set('accepted'), 'sm'), button('Decline', set('declined'), 'sm ghost'));
       if (r.status === 'accepted') add(acts, button('Copy payment link', function () {
@@ -119,6 +202,11 @@
         navigator.clipboard.writeText(url).then(function () { P.toast('Link copied. Send it to your client.'); }, function () { window.prompt('Copy this link', url); });
       }, 'sm'), button('Cancel', set('cancelled'), 'sm ghost'));
       if (r.status === 'paid') add(acts, button('Mark completed', set('completed'), 'sm'));
+      var open = d.open_walk && d.open_walk.request_id === r.id;
+      var near = Math.abs(new Date(r.start_at) - Date.now()) < 24 * 3600e3;
+      if (open) add(acts, button('End walk', function () { rpc('porchlight_site_walk_end', { p_walk: d.open_walk.id }).then(function () { stopWatch(); load(); }).catch(fail); }, 'sm'));
+      else if (near && (r.status === 'accepted' || r.status === 'paid')) add(acts, button('Start GPS walk', function () { beginWalk(r.id); }, 'sm ghost'));
+      if (open) add(acts, h('span', { class: 'small', text: 'Sharing location. Keep this page open and the screen on.' }));
       box.appendChild(add(h('div', { class: 'item' }), add(h('div', { class: 'main' },
         h('b', { text: r.service_name + ' · ' + P.fmtDay(r.start_at) + ', ' + P.fmtTime(r.start_at) }),
         h('span', { text: r.client_name + ' · ' + r.client_phone + ' · ' + r.client_email }),
@@ -138,10 +226,11 @@
         P.clear(app);
         if (!d.site && !d.can_create) return app.appendChild(add(panel('Coming soon'), h('p', { text: 'New sitter pages are not open yet. Email hello@porchlightpetcare.com to be told when they are.' })));
         if (!d.site) return app.appendChild(siteForm(d));
-        add(app, requests(d), siteForm(d), services(d), payments(d));
+        add(app, requests(d), calendarPanel(d), hours(d), siteForm(d), services(d), payments(d));
+        if (d.open_walk) startWatch(d.open_walk.id);
       }).catch(function (e) { P.clear(app).appendChild(say(P.errMsg(e), true)); });
     });
   }
-  document.getElementById('signout').addEventListener('click', function () { sb.auth.signOut().then(signIn); });
+  document.getElementById('signout').addEventListener('click', function () { stopWatch(); sb.auth.signOut().then(signIn); });
   if (/stripe=back/.test(location.search)) sb.functions.invoke('porchlight-sites', { body: { action: 'refresh' } }).then(load); else load();
 })();

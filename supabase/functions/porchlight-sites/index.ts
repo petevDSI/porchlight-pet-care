@@ -1,8 +1,8 @@
 // Payments for sitter sites. Deploy with verify_jwt = false (Stripe webhooks carry no JWT; signed-in actions are checked here).
 // Secrets: STRIPE_SITES_SECRET_KEY (test key), STRIPE_SITES_WEBHOOK_SECRET (Connect webhook, "events on connected accounts",
-// checkout.session.completed), SITE_URL. Live keys are refused unless STRIPE_SITES_LIVE=yes.
+// checkout.session.completed), SITE_URL. Email: RESEND_API_KEY, optional MAIL_FROM. Live keys are refused unless STRIPE_SITES_LIVE=yes.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { accountParams, checkoutParams, keyAllowed, paymentMatches, signatureOk } from "./lib.ts";
+import { accountParams, emailPayload, checkoutParams, keyAllowed, paymentMatches, signatureOk } from "./lib.ts";
 
 const SITE = Deno.env.get("SITE_URL") ?? "https://porchlightpetcare.com";
 const KEY = Deno.env.get("STRIPE_SITES_SECRET_KEY");
@@ -18,6 +18,26 @@ async function stripe(path: string, params?: URLSearchParams, account?: string) 
   const j = await r.json();
   if (!r.ok) throw new Error(j?.error?.message ?? "Stripe error");
   return j;
+}
+
+// Sends whatever the database has queued. Anyone may call it: it only sends mail the database wrote, once.
+async function flush(db: ReturnType<typeof svc>) {
+  const key = Deno.env.get("RESEND_API_KEY");
+  if (!key) return { sent: 0, email: "off" };
+  const { data, error } = await db.rpc("porchlight_site_email_claim");
+  if (error) throw new Error(error.message);
+  let sent = 0;
+  for (const m of data ?? []) {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", "Idempotency-Key": "site-email-" + m.id },
+      body: JSON.stringify(emailPayload(m, Deno.env.get("MAIL_FROM"))),
+    });
+    if (r.ok) { sent++; await db.from("porchlight_site_emails").update({ sent_at: new Date().toISOString() }).eq("id", m.id); }
+    else console.error("email", m.id, r.status);
+    await new Promise((ok) => setTimeout(ok, 600)); // Resend allows about 2 per second
+  }
+  return { sent, email: "on" };
 }
 
 // The signed-in sitter's own site, resolved through their login.
@@ -50,12 +70,14 @@ Deno.serve(async (req) => {
     const up = await db.from("porchlight_site_requests").update({ status: "paid", paid_at: new Date().toISOString(), stripe_session_id: ev.data.object.id })
       .eq("id", id).in("status", ["accepted", "cancelled"]);
     if (up.error) return json({ error: up.error.message }, 500);
+    await flush(db).catch((e) => console.error(e.message));
     return json({ ok: true });
   }
 
   try {
-    if (!keyAllowed(KEY, Deno.env.get("STRIPE_SITES_LIVE"))) return json({ error: "Card payments are not open yet." }, 503);
     const body = await req.json();
+    if (body.action === "flush") return json(await flush(db));
+    if (!keyAllowed(KEY, Deno.env.get("STRIPE_SITES_LIVE"))) return json({ error: "Card payments are not open yet." }, 503);
 
     if (body.action === "onboard" || body.action === "refresh") {
       const site = await mySite(req);

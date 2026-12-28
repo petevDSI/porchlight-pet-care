@@ -16,6 +16,13 @@ export function accountParams(email: string): URLSearchParams {
   });
 }
 
+export function emailPayload(m: { to_email: string; reply_to?: string | null; subject: string; body: string }, from?: string) {
+  return {
+    from: from || "Porchlight <hello@mail.porchlightpetcare.com>", to: [m.to_email],
+    reply_to: m.reply_to || undefined, subject: m.subject.replace(/[\r\n]+/g, " "), text: m.body,
+  };
+}
+
 export type PayRow = { id: string; service_name: string; price_cents: number; fee_cents: number; total_cents: number; client_email: string; pay_token: string };
 
 // Direct charge: created on the sitter's account (Stripe-Account header); our fee is the application fee.

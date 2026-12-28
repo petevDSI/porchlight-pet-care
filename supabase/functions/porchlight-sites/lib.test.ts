@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { keyAllowed, accountParams, checkoutParams, signatureOk, paymentMatches } from "./lib.ts";
+import { keyAllowed, emailPayload, accountParams, checkoutParams, signatureOk, paymentMatches } from "./lib.ts";
 
 const row = { id: "r1", service_name: "Dog walk", price_cents: 3000, fee_cents: 300, total_cents: 3300, client_email: "c@x.com", pay_token: "tok" };
 
@@ -32,4 +32,10 @@ test("payment must match account and amount", () => {
   assert.equal(paymentMatches(ev, row, "acct_1"), true);
   assert.equal(paymentMatches(ev, row, "acct_2"), false);
   assert.equal(paymentMatches(ev, { total_cents: 3400 }, "acct_1"), false);
+});
+test("email is plain text with a one-line subject", () => {
+  const p = emailPayload({ to_email: "a@b.com", reply_to: null, subject: "Hi\r\nBcc: x", body: "b" });
+  assert.equal(p.subject, "Hi Bcc: x");
+  assert.deepEqual(p.to, ["a@b.com"]);
+  assert.equal(p.reply_to, undefined);
 });

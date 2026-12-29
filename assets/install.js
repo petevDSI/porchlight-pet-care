@@ -33,6 +33,8 @@
   function share(x, y) { return '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="#14233B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 -2h-3v13h18V-2H6"/><path d="M0 4V-11M-4.5 -6.5 0 -11l4.5 4.5"/></g>'; }
   function plus(x, y) { return R(x - 9, y - 9, 18, 18, 'none', 4, 'stroke="#14233B" stroke-width="1.8"') + '<path d="M' + (x - 4.5) + ' ' + y + 'h9M' + x + ' ' + (y - 4.5) + 'v9" stroke="#14233B" stroke-width="1.8"/>'; }
   function dots(x, y, vert) { return [-6, 0, 6].map(function (d) { return '<circle cx="' + (x + (vert ? 0 : d)) + '" cy="' + (y + (vert ? d : 0)) + '" r="2.2" fill="#14233B"/>'; }).join(''); }
+  function lines(x, y) { return '<path d="M' + (x - 8) + ' ' + (y - 6) + 'h16M' + (x - 8) + ' ' + y + 'h16M' + (x - 8) + ' ' + (y + 6) + 'h11" stroke="#14233B" stroke-width="2.2" stroke-linecap="round"/>'; }
+  function tabsIcon(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="17" fill="#fff"/>' + R(x - 8, y - 8, 12, 12, 'none', 2, 'stroke="#14233B" stroke-width="1.8"') + R(x - 3, y - 3, 12, 12, '#fff', 2, 'stroke="#14233B" stroke-width="1.8"'); }
   function svg(label, body) { return '<svg class="pl-shot" viewBox="0 0 320 132" role="img" aria-label="' + label + '">' + body + '</svg>'; }
   function page() { return lamp(20, 12, .8) + T(56, 36, 'Porchlight', { bold: true, size: 16 }) + R(20, 52, 200, 9, '#DDE2EA', 4) + R(20, 68, 150, 9, '#DDE2EA', 4); }
   function addr(x, w, y) { return R(x, y, w, 34, '#fff', 17, 'stroke="#C6CEDB"') + T(x + w / 2, y + 22, 'porchlightpetcare.com', { mid: true }); }
@@ -60,16 +62,17 @@
   var iosMenu = menu('Share menu with Add to Home Screen circled', [['Copy'], ['Add Bookmark'], ['Add to Home Screen', plus]], 2);
   var STEPS = {
     iphone: [
-      ['Open this page in <b>Safari</b>. Tap the <b>three dots</b> (•••), then tap <b>Share</b>. If you already see the Share button (a square with an arrow), just tap that.',
-        svg('Safari bottom bar with the three dots and Share button', page() + R(0, 82, 320, 50, '#E8ECF2') + addr(14, 236, 90) + '<circle cx="284" cy="107" r="17" fill="#fff"/>' + dots(284, 107) + ring(264, 87, 40, 40) + share(232, 107))],
-      ['Scroll down the list and tap <b>Add to Home Screen</b>.', iosMenu],
+      ['Open this page in <b>Safari</b>. Tap the <b>three lines</b> (≡) at the left of the address bar. No three lines? Tap <b>three dots</b> (•••) instead.',
+        svg('Safari bottom bar with the three lines button circled', page() + R(0, 82, 320, 50, '#E8ECF2') + '<circle cx="28" cy="107" r="17" fill="#fff"/><path d="m31 100-7 7 7 7" fill="none" stroke="#14233B" stroke-width="2.5"/>' + R(52, 90, 216, 34, '#fff', 17, 'stroke="#C6CEDB"') + lines(74, 107) + T(160, 112, 'porchlightpetcare.com', { mid: true }) + tabsIcon(292, 107) + ring(56, 90, 36, 34))],
+      ['Tap <b>Share</b>.', menu('Menu with Share circled', [['Share', share], ['Add Bookmark to']], 0)],
+      ['Tap <b>View More</b> if you see it, then <b>Add to Home Screen</b>.', menu('Share sheet with Add to Home Screen circled', [['View More'], ['Add to Home Screen', plus]], 1)],
       ['Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.', confirm('Add')],
       ['Done. Tap the <b>Porchlight</b> icon to open it.', done()]
     ],
     ipad: [
-      ['Open this page in <b>Safari</b>. Tap the <b>Share</b> button at the <b>top</b> of the screen. If you don’t see it, tap <b>•••</b> first, then <b>Share</b>.',
+      ['Open this page in <b>Safari</b>. Tap the <b>Share</b> button at the <b>top</b> of the screen. If you don’t see it, tap <b>≡</b> or <b>•••</b> first, then <b>Share</b>.',
         svg('iPad top bar with the Share button circled', R(0, 0, 320, 52, '#E8ECF2') + addr(14, 210, 9) + share(258, 26) + ring(238, 6, 40, 40) + dots(298, 26) + '<g transform="translate(0 46)">' + page() + '</g>')],
-      ['Tap <b>Add to Home Screen</b>.', iosMenu],
+      ['Tap <b>Add to Home Screen</b>. If it isn’t listed, tap <b>View More</b> first.', iosMenu],
       ['Tap <b>Add</b>.', confirm('Add')],
       ['Done. Tap the <b>Porchlight</b> icon to open it.', done()]
     ],

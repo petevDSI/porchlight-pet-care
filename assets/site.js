@@ -282,7 +282,8 @@
       h('div', { class: 'grid' }, field('Your name', inp('name', 'text', 'name')), field('Email', inp('email', 'email', 'email')), field('Phone', inp('phone', 'tel', 'tel')),
         field('Address', inp('address', 'text', 'street-address')), field('ZIP code', inp('zip', 'text', 'postal-code'))),
       field('About your pets', h('textarea', { name: 'pet_notes', maxlength: 2000 })),
-      h('label', { class: 'check' }, agree, h('span', { text: d.business_name + ' is an independent business that provides the care. Porchlight provides this page and collects a service fee. I agree to share these details with the sitter, to the cancellation terms below, and to have my saved card or Cash App charged the price shown if the sitter accepts.' })),
+      h('label', { class: 'check' }, agree, h('span', { text: d.business_name + ' is an independent business that provides the care. Porchlight provides this page and collects a service fee. I agree to share these details with the sitter, to the cancellation terms below, and to have my saved card or Cash App charged the price shown if the sitter accepts.' }),
+        h('span', null, ' ', h('a', { href: '/legal/terms-of-service', target: '_blank', text: 'Terms' }), ' · ', h('a', { href: '/legal/privacy-policy', target: '_blank', text: 'Privacy' }))),
       terms(), msg, send,
       preview ? h('p', { class: 'small', text: d.can_book ? 'Clients can send requests once you publish.' : 'Clients can send requests once you connect Stripe and publish.' }) : null,
       h('p', { class: 'small muted', text: 'Nothing is charged now. Credit, debit or Cash App. No cash or Venmo.' }));

@@ -1,7 +1,7 @@
 ---
 key: terms
 title: Terms of Service
-version: 2026-11-13.5
+version: 2026-12-29
 audience: everyone
 summary: The rules for using the Porchlight website, portals and booking system.
 ---
@@ -10,7 +10,20 @@ Welcome to Porchlight Pet & Home Care ("Porchlight," "we," "us"), a business bas
 
 ## 1. Who we are and what we do
 
-Porchlight connects pet owners ("Owners") with local, vetted, independent pet sitters and dog walkers ("Sitters"), and handles scheduling, payments, visit reports, and support. **Porchlight is a marketplace and coordinator. Sitters are independent contractors and are not employees or agents of Porchlight.** We screen Sitters (see "How we vet sitters" on our site), but we do not control how a Sitter performs the work in an Owner's home. Your booking confirmation names the Sitter who is the care provider for that booking, and says that Porchlight handles payment, refunds and support.
+Porchlight connects pet owners ("Owners") with independent pet sitters and dog walkers ("Sitters"). **Porchlight is a marketplace and coordinator. Sitters are independent contractors or independent businesses and are not employees or agents of Porchlight.** Porchlight does not control how a Sitter performs the work in an Owner's home. There are two kinds of Sitter:
+
+- **Team Sitters** take bookings through Porchlight under the Independent Sitter Agreement. Porchlight requires an interview, a reference check and a background check before a Team Sitter is activated, and handles scheduling, payments, visit reports and support for their bookings. Your booking confirmation names the Sitter who is the care provider.
+- **Page Sitters** run their own business on their own Porchlight page. The next part explains how that works.
+
+### Independent sitter pages
+
+- A Page Sitter runs an independent business and sets their own services, prices, hours and service area. The Page Sitter, not Porchlight, is the care provider.
+- **Porchlight does not interview, screen or background check Page Sitters.** An "Insured", "Bonded" or "Background checked" badge appears only after Porchlight has reviewed a document or a check for that item. A badge is not a guarantee. Ask the Sitter for current proof and references.
+- The Page Sitter is responsible for the care, their own insurance, licenses and taxes.
+- Porchlight provides the page and collects a service fee on each booking. The Page Sitter chooses whether the client pays it, the Sitter pays it, or it is split. The price the client pays is shown before the request is sent.
+- The client saves a card or Cash App when sending a request. Nothing is charged unless the Sitter accepts. Repeating visits are charged about three days before each visit. Payments are processed by Stripe on the Sitter's account, and Stripe's processing fees come out of what the Sitter receives.
+- Cancellations: if the Sitter cancels a paid visit, the client gets a full refund. If the client cancels 48 hours or more before the visit, the client gets the Sitter's price back and any service fee the client paid is kept. Cancellations less than 48 hours before the visit are not refunded.
+- Sections 3, 4 and 5 below, the Owner Service Agreement, the Independent Sitter Agreement and the Overnight Stay Addendum apply to Team Sitter bookings, not to Page Sitter bookings. All other sections of these Terms apply to everyone.
 
 Other agreements also apply to you:
 
@@ -65,7 +78,7 @@ Reviews and content you post must be honest, be about a real experience, and not
 
 ## 8. Our promises and what we do not promise
 
-- We will screen Sitters as we describe on our site and will honestly describe what that screening includes.
+- We will screen Team Sitters as section 1 describes. We do not screen Page Sitters.
 - We do our best to run the Service carefully, but the Service is provided "as is" and "as available." **We do not promise** that a Sitter will provide any particular result, that the Service will always be available or error-free, or that a pet will not become ill, injured, anxious or lost despite careful care.
 - Nothing in these Terms limits a promise or a right that cannot be limited by law.
 

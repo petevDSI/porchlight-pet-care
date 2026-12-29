@@ -1,16 +1,16 @@
 ---
 key: owner
 title: Owner Service Agreement and Release
-version: 2026-11-13.5
+version: 2026-12-29
 audience: owners
 summary: What owners promise about their animals and home, what Porchlight and sitters provide, and the release.
 ---
 
-This agreement is between you (the "Owner") and Porchlight Pet & Home Care, a business based in Belmont, North Carolina ("Porchlight," "we," "us"). It covers pet care you book through Porchlight with an independent sitter. It works together with the Terms of Service, the Animals in the Home Policy, the Home Standards, Cameras and Safety Policy, and, for overnight stays, the Overnight Stay Addendum.
+This agreement is between you (the "Owner") and Porchlight Pet & Home Care, a business based in Belmont, North Carolina ("Porchlight," "we," "us"). It covers pet care you book through Porchlight with a Porchlight Team Sitter. It does not cover bookings on an independent sitter's own page; the Terms of Service explain those. It works together with the Terms of Service, the Animals in the Home Policy, the Home Standards, Cameras and Safety Policy, and, for overnight stays, the Overnight Stay Addendum.
 
 ## 1. What Porchlight is and is not
 
-Porchlight runs a neighborhood network of independent pet sitters and handles scheduling, payments, vetting, and visit reports. **Sitters are independent contractors, not Porchlight employees.** Your booking confirmation names the sitter who is the care provider for that booking, and Porchlight handles payment, refunds and support. Porchlight screens sitters (see "How we vet sitters" on our site) but does not supervise them in your home and does not guarantee any particular outcome.
+Porchlight runs a neighborhood network of independent pet sitters and handles scheduling, payments, and visit reports for Team Sitter bookings. **Sitters are independent contractors, not Porchlight employees.** Your booking confirmation names the sitter who is the care provider for that booking, and Porchlight handles payment, refunds and support. Porchlight requires an interview, a reference check and a background check for Team Sitters, but does not supervise them in your home and does not guarantee any particular outcome.
 
 ## 2. Meet-and-greet first
 

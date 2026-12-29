@@ -223,7 +223,7 @@
     var s = d.site || {};
     var f = {
       business_name: input(s.business_name, { maxlength: 80, placeholder: 'Jane’s Pet Sitting' }), slug: input(s.slug, { maxlength: 40, placeholder: 'janes-pet-sitting' }),
-      headline: input(s.headline, { maxlength: 140, placeholder: 'Loving care for your pets at home' }), area: input(s.area, { maxlength: 200, placeholder: 'Belmont, Cramerton, Mount Holly' }),
+      headline: input(s.headline, { maxlength: 140, placeholder: 'Loving care for your pets at home' }), area: input(s.area, { maxlength: 200, placeholder: 'Your town and the towns nearby' }),
       contact_email: input(s.contact_email, { type: 'email', maxlength: 200, placeholder: 'jane@example.com' }), color: input(s.color || '#14233B', { type: 'color' }),
       about: h('textarea', { maxlength: 3000, rows: 5, placeholder: 'Hi, I’m Jane. I’ve cared for dogs and cats for 8 years. I offer walks, drop-in visits and overnight stays, and I send a photo update after every visit.' })
     };
@@ -236,7 +236,8 @@
         field('Headline', f.headline), field('Towns you serve', f.area), field('Email shown to clients', f.contact_email), field('Color', f.color, 'Darker colors work best')),
       field('About you', f.about),
       d.site ? add(h('label', { class: 'check' }), pub, h('span', { text: 'Publish my page' })) : add(h('label', { class: 'check' }), terms,
-        h('span', { text: 'I run my own business, I am responsible for the care, insurance and taxes, and I accept Porchlight’s ' + d.fee_pct + '% service fee on each booking (I choose who pays it). Stripe processing fees come out of what I receive.' })),
+        h('span', { text: 'I run my own business, I am responsible for the care, insurance and taxes, and I accept Porchlight’s ' + d.fee_pct + '% service fee on each booking (I choose who pays it). Stripe processing fees come out of what I receive.' }),
+        h('span', null, ' I accept the ', h('a', { href: '/legal/terms-of-service', target: '_blank', text: 'Terms of Service' }), ' and ', h('a', { href: '/legal/privacy-policy', target: '_blank', text: 'Privacy Policy' }), '.')),
       msg,
       button(d.site ? 'Save' : 'Create page', function () {
         msg.hidden = true;

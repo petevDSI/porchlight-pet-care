@@ -27,8 +27,8 @@ window.PorchlightLegal = {
     },
     "owner": {
       "title": "Owner Service Agreement and Release",
-      "version": "2026-11-13.5",
-      "hash": "c8cced4d527e60f24f5b2e02af4e6fe3f95915e01bfeed7082c98fd5e9668a47",
+      "version": "2026-12-29",
+      "hash": "581e9670bf8e0dd232465b9b9e8aad3c6bd08a5bab59a903ec43404b77c9b550",
       "url": "/legal/owner-agreement"
     },
     "privacy": {
@@ -39,14 +39,14 @@ window.PorchlightLegal = {
     },
     "sitter": {
       "title": "Independent Sitter Agreement",
-      "version": "2026-11-13.5",
-      "hash": "a12b9e692301257362299af19921fd6f6bd7b0fe3aaff8f68a373106a28d38ad",
+      "version": "2026-12-29",
+      "hash": "7c7a88ffac2e316c181bd9bc1ddd789d1ee2b6cb5fec5678bf0b0ea76228bbb0",
       "url": "/legal/sitter-agreement"
     },
     "terms": {
       "title": "Terms of Service",
-      "version": "2026-11-13.5",
-      "hash": "22f7bf180fadd1bdbf9fbe2df8e7c33982c91ff8947c651168f327b6678fa84a",
+      "version": "2026-12-29",
+      "hash": "fb3fcd5871a41623661812d6051b39f842767c41de0ff44079426726e9b57c26",
       "url": "/legal/terms-of-service"
     }
   }

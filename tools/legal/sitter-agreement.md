@@ -1,12 +1,12 @@
 ---
 key: sitter
 title: Independent Sitter Agreement
-version: 2026-11-13.5
+version: 2026-12-29
 audience: sitters
 summary: The independent-contractor terms for sitters working through Porchlight, including conduct, insurance, pay and removal.
 ---
 
-This agreement is between you (the "Sitter") and Porchlight Pet & Home Care, a business based in Belmont, North Carolina ("Porchlight," "we," "us"). It works together with the Terms of Service, the Animals in the Home Policy, the Home Standards, Cameras and Safety Policy, and the Overnight Stay Addendum.
+This agreement is between you (the "Sitter") and Porchlight Pet & Home Care, a business based in Belmont, North Carolina ("Porchlight," "we," "us"). It applies to Porchlight Team Sitters, not to sitters who only run their own page. It works together with the Terms of Service, the Animals in the Home Policy, the Home Standards, Cameras and Safety Policy, and the Overnight Stay Addendum.
 
 ## 1. You are an independent contractor
 
@@ -69,7 +69,7 @@ You agree to:
 
 - You are responsible for any harm you cause through your own negligence, to an animal, a person or property.
 - Before you are activated and at each renewal, you must show proof of your own pet-sitter liability policy. It must include animal care, custody and control coverage, damage to a client's property, and lost-key or rekey coverage. It must cover the services you are booked for in both North Carolina and South Carolina, including owner-home overnights. If you drive animals, it must cover that transport and you must also carry business-use auto coverage.
-- Porchlight's own insurance: [Porchlight to complete once coverage is bound: which Porchlight policies apply to a booking, their limits and exclusions.] Until Porchlight confirms in writing that a specific policy covers a booking, assume it does not and rely on your own coverage.
+- Porchlight's own insurance: unless Porchlight confirms in writing that a specific policy covers a booking, assume none does and rely on your own coverage.
 - Report any claim, injury, loss or damage to Porchlight right away, and to your insurer as its policy requires.
 - You tell Porchlight and the owner promptly about any injury, illness, escape, bite, damage or loss, and follow the Home Standards, Cameras and Safety Policy to document it.
 - You agree to cover Porchlight for losses and costs (including reasonable attorney's fees) from a third-party claim caused by your negligence, intentional misconduct, or breach of this agreement.

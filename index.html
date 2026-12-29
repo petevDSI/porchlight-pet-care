@@ -213,6 +213,10 @@ details p{margin-top:12px;color:var(--ink)}
 /* sitters set their own prices; hide the old team prices */
 .noprice .price, .noprice .price-row { display: none !important; }
 </style>
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#14233B">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Porchlight">
 </head>
 <body>
 
@@ -1291,5 +1295,6 @@ document.getElementById('find-page').addEventListener('submit', function (e) {
   }).catch(function () { msg.textContent = 'That did not work. Please try again.'; });
 });
 </script>
+<script src="/assets/install.js"></script>
 </body>
 </html>

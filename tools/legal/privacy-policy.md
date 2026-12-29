@@ -1,7 +1,7 @@
 ---
 key: privacy
 title: Privacy Policy
-version: 2026-11-13.5
+version: 2026-12-28
 audience: everyone
 summary: What information we collect, why, who sees it, and your choices.
 ---
@@ -24,6 +24,7 @@ This Privacy Policy explains how Porchlight Pet & Home Care ("Porchlight," "we,"
 
 - Visit check-in and check-out: when a Sitter taps Check in or Check out, Porchlight first shows a notice explaining what it will read and why, and only after the Sitter taps "Use my location" does the device ask permission. The location is then read once to verify that visit. The owner sees the visit time and verification status. Porchlight limits access to precise coordinates to staff who need them to resolve a visit or safety issue. If location is unavailable, the Sitter contacts support to verify the visit. A Sitter can dispute a verification by contacting us.
 - Technical information: IP address, browser, device and pages visited, kept to run and secure the Service.
+- Approximate location for sitter search: on the home page, our hosting provider estimates your city from your internet connection (IP address) so we can name the nearest large city and show sitters near it. You can enter a ZIP code instead. We do not save the estimate or the ZIP code in our database, although our hosting provider's standard request logs may record them.
 - Address suggestions: when you type an address, the box may use Google to suggest addresses and to estimate drive times (see "Who we share with").
 
 We do not use your information to sell advertising and we do not sell your personal information.

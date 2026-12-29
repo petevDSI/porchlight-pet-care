@@ -32,7 +32,7 @@
 <label class="check"><input type="radio" name="kind" value="flight"> <span><strong>Flight companion.</strong> Small dog or cat flying in the cabin with a companion.</span></label>
 <label class="check"><input type="radio" name="kind" value="transport"> <span><strong>Pet transport by car.</strong> Moves, adoptions and long drives, door to door.</span></label>
 <label class="check"><input type="radio" name="kind" value="event"> <span><strong>Wedding or special event.</strong> A sitter takes your dog to photos, the ceremony or a party and brings them home.</span></label>
-<label class="check"><input type="radio" name="kind" value="local"> <span><strong>Care at my home, outside your usual area.</strong> Visits, walks, overnights or a pet taxi. We’ll tell you if we can reach you.</span></label>
+<label class="check"><input type="radio" name="kind" value="local"> <span><strong>Care at my home.</strong> Visits, walks, overnights or a pet taxi.</span></label>
 </fieldset>
 </section>
 
@@ -87,6 +87,11 @@
   var $ = function (id) { return document.getElementById(id); };
   var params = new URLSearchParams(location.search);
   var kind = params.get('type');
+  if (kind === 'local') {
+    document.querySelector('#quote .eyebrow').textContent = 'Find care';
+    document.querySelector('#quote h1').textContent = 'Tell us where you are.';
+    document.querySelector('#quote .lede').textContent = 'We are signing up sitters now. Tell us what your pets need and we will email you when a sitter is available near you. Asking is free.';
+  }
   document.querySelectorAll('input[name=kind]').forEach(function (r) { if (r.value === kind) r.checked = true; });
   function chosen() { var r = document.querySelector('input[name=kind]:checked'); return r ? r.value : null; }
 
@@ -147,7 +152,7 @@
     }).then(function (r) {
       if (r.error) throw r.error;
       $('quote').hidden = true;
-      $('done-text').textContent = 'We’ll reply to ' + $('email').value.trim() + ' with a written quote, usually within a day.';
+      $('done-text').textContent = kind === 'local' ? 'We’ll email ' + $('email').value.trim() + ' when a sitter is available near you.' : 'We’ll reply to ' + $('email').value.trim() + ' with a written quote, usually within a day.';
       var d = $('done'); d.hidden = false; d.focus(); window.scrollTo(0, 0);
     }).catch(function (e) {
       fail(P.errMsg(e)); btn.disabled = false; btn.textContent = 'Send quote request';

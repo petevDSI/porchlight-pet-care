@@ -46,5 +46,22 @@
     "api/*.js": {
       "includeFiles": "{site.html,assets/app.js}"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/areas/:town",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/service-area",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/area-map",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }

@@ -33,8 +33,8 @@ window.PorchlightLegal = {
     },
     "privacy": {
       "title": "Privacy Policy",
-      "version": "2026-11-13.5",
-      "hash": "61c3fa48a54bc905a2352af7d899bc6bb4f28193c1e35305177a7e10153a960a",
+      "version": "2026-12-28",
+      "hash": "e2087e3c37f0f5a86910b2877049891c0e75866a62fbfd87a2cefd36d9301b64",
       "url": "/legal/privacy-policy"
     },
     "sitter": {

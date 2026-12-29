@@ -53,9 +53,9 @@ const tick = (color) => `<svg aria-hidden="true" width="22" height="22" viewBox=
 const SERVICES = [
   {
     slug: 'overnight-pet-sitting', id: 'overnight', name: 'Overnight stays', short: 'Overnight stays',
-    title: 'Overnight Pet Sitting in Belmont, NC',
-    metaTitle: 'Overnight Pet Sitting in Belmont, NC | Porchlight Pet & Home Care',
-    metaDesc: 'In-home overnight pet sitting in Belmont, Mt. Holly, Cramerton and Lake Wylie. Your sitter stays the night: evening and morning walks, meals, meds, playtime and photo updates. $99 a night.',
+    title: 'Overnight Pet Sitting',
+    metaTitle: 'Overnight Pet Sitting | Porchlight Pet & Home Care',
+    metaDesc: 'In-home overnight pet sitting in your neighborhood. Your sitter stays the night: evening and morning walks, meals, meds, playtime and photo updates. $99 a night.',
     h1: 'Overnight pet sitting, in your own home.',
     lede: 'Your sitter arrives in the evening and stays until morning, so your pets keep their own beds, their own yard and their own routine, and your house never sits empty.',
     price: 99, unit: 'per night',
@@ -126,9 +126,9 @@ const SERVICES = [
   },
   {
     slug: 'dog-walking', id: 'walk', name: 'Dog walking', short: 'Dog walking',
-    title: 'Dog Walking in Belmont, NC',
-    metaTitle: 'Dog Walking in Belmont, NC | Porchlight Pet & Home Care',
-    metaDesc: 'Private 30-minute dog walks in Belmont, Mt. Holly, Cramerton and Lake Wylie. One dog or household at a time, fresh water after, photo update every walk. Big dogs welcome. $30 a walk.',
+    title: 'Dog Walking',
+    metaTitle: 'Dog Walking | Porchlight Pet & Home Care',
+    metaDesc: 'Private 30-minute dog walks in your neighborhood. One dog or household at a time, fresh water after, photo update every walk. Big dogs welcome. $30 a walk.',
     h1: 'Dog walks that fit your workday.',
     lede: 'A private 30-minute walk at your dog’s pace, with fresh water after and a photo so you know it happened. One household at a time, never a pack.',
     price: 30, unit: 'per 30-minute walk',
@@ -188,9 +188,9 @@ const SERVICES = [
   },
   {
     slug: 'drop-in-visits', id: 'visit', name: 'Drop-in visits', short: 'Drop-in visits',
-    title: 'Cat Sitting and Drop-In Pet Visits in Belmont, NC',
-    metaTitle: 'Cat Sitting & Drop-In Pet Visits in Belmont, NC | Porchlight',
-    metaDesc: 'In-home drop-in visits for cats, senior dogs and small pets in Belmont, Mt. Holly, Cramerton and Lake Wylie. Meals, litter, medication and real company. $30 per 30-minute visit.',
+    title: 'Cat Sitting and Drop-In Pet Visits',
+    metaTitle: 'Cat Sitting & Drop-In Pet Visits | Porchlight',
+    metaDesc: 'In-home drop-in visits for cats, senior dogs and small pets in your neighborhood. Meals, litter, medication and real company. $30 per 30-minute visit.',
     h1: 'Drop-in visits for cats, seniors and homebodies.',
     lede: 'Thirty minutes of real care in your home: meals, litter, medication and company, for pets who are happiest staying put.',
     price: 30, unit: 'per 30-minute visit',
@@ -250,9 +250,9 @@ const SERVICES = [
   },
   {
     slug: 'cat-sitting', id: 'visit', name: 'Cat sitting', short: 'Cat sitting',
-    title: 'Cat Sitter in Belmont, NC',
-    metaTitle: 'Cat Sitter in Belmont, NC | Porchlight Pet & Home Care',
-    metaDesc: 'Cat sitter near Belmont, NC. In-home visits in Mt. Holly, Cramerton, Lake Wylie and nearby: meals, litter, meds, play and a photo update. $30 per visit.',
+    title: 'Cat Sitter',
+    metaTitle: 'Cat Sitter | Porchlight Pet & Home Care',
+    metaDesc: 'In-home cat sitter visits: meals, litter, meds, play and a photo update. $30 per visit.',
     h1: 'A cat sitter who keeps your cat at home.',
     lede: 'Most cats are happiest in their own space. We come to you for 30 minutes of real care: fresh food and water, a clean litter box, medication if needed, play, and a note and photos so you know how they are.',
     price: 30, unit: 'per 30-minute visit',
@@ -313,17 +313,17 @@ const SERVICES = [
       ['Do you need my cat’s vaccination records?', 'We ask for a current rabies certificate for every cat before the first visit. You can upload it on the new client form or later from your client portal.'],
       ['What if my cat seems sick while I’m away?', 'We call you right away. With your permission we contact your vet, and our pet taxi can take your cat in if needed.'],
       ['Can you care for my cat and my dog on the same trip?', 'Yes. Each additional pet is +$5 per visit, and you get one report covering everyone.'],
-      ['How much does a cat sitter cost near Belmont?', 'A 30-minute cat visit is $30 for one or two cats, with +$5 for each additional pet and +$10 on holidays. An overnight stay, where your sitter stays the night, is $99. Pay securely by card on this site.'],
+      ['How much does a cat sitter cost?', 'A 30-minute cat visit is $30 for one or two cats, with +$5 for each additional pet and +$10 on holidays. An overnight stay, where your sitter stays the night, is $99. Pay securely by card on this site.'],
       ['Can a cat sitter stay overnight?', 'Yes. Overnight stays suit cats who do best with company, such as kittens, seniors, and cats on medication. Your sitter stays in your home from evening to morning for $99 a night.'],
-      ['Which towns do you cover for cat sitting?', 'Belmont, Mt. Holly, Cramerton, McAdenville, Lowell, Ranlo and East Gastonia in North Carolina, and Lake Wylie, Clover, York, India Hook and Newport in South Carolina, west of the Catawba River.'],
+      ['Which areas are covered?', 'Sitters list the ZIP codes they serve. Enter yours on the home page to see who is near you.'],
       ['Is a cat sitter better than boarding?', 'For many cats, yes. Staying home means no carrier ride, no strange smells and no change in food or litter. Boarding can make sense for a cat who needs round-the-clock supervision, and we’re happy to talk through which fits your cat.']
     ]
   },
   {
     slug: 'exotic-pet-sitting', id: 'visit', name: 'Birds, reptiles, fish and small pets', short: 'Birds, reptiles and fish',
-    title: 'Bird, Reptile, Fish and Small Pet Sitting in Belmont, NC',
-    metaTitle: 'Bird, Reptile & Fish Pet Sitting in Belmont, NC | Porchlight',
-    metaDesc: 'In-home care for birds, reptiles, fish, rabbits and other small pets in Belmont, Mt. Holly, Cramerton and Lake Wylie. Feeding, habitat checks, medication and photo updates. $30 per visit.',
+    title: 'Bird, Reptile, Fish and Small Pet Sitting',
+    metaTitle: 'Bird, Reptile & Fish Pet Sitting | Porchlight',
+    metaDesc: 'In-home care for birds, reptiles, fish, rabbits and other small pets in your neighborhood. Feeding, habitat checks, medication and photo updates. $30 per visit.',
     h1: 'Care for birds, reptiles, fish and small pets.',
     lede: 'Habitats are hard to travel with and easy to get wrong. We come to your home, follow your care notes exactly, check the habitat, and send photos so you know everyone is fine.',
     price: 30, unit: 'per 30-minute visit',
@@ -389,9 +389,9 @@ const SERVICES = [
   },
   {
     slug: 'home-check-ins', id: 'home', name: 'Home check-ins', short: 'Home check-ins',
-    title: 'House Sitting and Home Check-Ins in Belmont, NC',
-    metaTitle: 'House Sitting & Home Check-Ins in Belmont, NC | Porchlight',
-    metaDesc: 'Home check-ins while you travel in Belmont, Mt. Holly, Cramerton and Lake Wylie. Mail and packages in, plants watered, lights rotated, a walk-through for leaks and problems. No pets needed. $35 a visit.',
+    title: 'House Sitting and Home Check-Ins',
+    metaTitle: 'House Sitting & Home Check-Ins | Porchlight',
+    metaDesc: 'Home check-ins while you travel in your neighborhood. Mail and packages in, plants watered, lights rotated, a walk-through for leaks and problems. No pets needed. $35 a visit.',
     h1: 'Your house, looked after while you’re away.',
     lede: 'No pets required. We bring in the mail, water the plants, rotate the lights and walk through the house, so it looks lived in and nothing goes wrong unnoticed.',
     price: 35, unit: 'per visit',
@@ -453,9 +453,9 @@ const SERVICES = [
   },
   {
     slug: 'pet-taxi', id: 'taxi', name: 'Pet taxi', short: 'Pet taxi',
-    title: 'Pet Taxi in Belmont, NC',
-    metaTitle: 'Pet Taxi in Belmont, NC | Rides to the Vet and Groomer | Porchlight',
-    metaDesc: 'Pet taxi from homes in Belmont, Mt. Holly, Cramerton, Lake Wylie, Clover, York and nearby. A safe, secured ride to the vet, groomer or boarding, door to door, with a text at pickup and drop-off. From $30 one way and $40 round trip.',
+    title: 'Pet Taxi',
+    metaTitle: 'Pet Taxi | Rides to the Vet and Groomer | Porchlight',
+    metaDesc: 'Pet taxi from homes in your neighborhood. A safe, secured ride to the vet, groomer or boarding, door to door, with a text at pickup and drop-off. From $30 one way and $40 round trip.',
     h1: 'A safe ride to the vet, the groomer or the kennel.',
     lede: 'Can’t get off work for the appointment? We pick your pet up at your door, ride them there secured and calm, hand them to the clinic, and bring them home, with a text at every step.',
     price: 30, unit: 'and up, metered by the mile',
@@ -519,9 +519,9 @@ const SERVICES = [
   },
   {
     slug: 'flight-companion', id: 'flight', quote: 'flight', name: 'Flight companion', short: 'Flight companion',
-    title: 'Pet Flight Companion (Flight Nanny) Near Charlotte, NC',
-    metaTitle: 'Pet Flight Companion (Flight Nanny) near Charlotte, NC | Porchlight',
-    metaDesc: 'A flight companion travels with your small dog or cat in the airplane cabin, door to door. Quoted per trip. Serving Belmont, Mt. Holly and the Charlotte area.',
+    title: 'Pet Flight Companion (Flight Nanny)',
+    metaTitle: 'Pet Flight Companion (Flight Nanny) | Porchlight',
+    metaDesc: 'A flight companion travels with your small dog or cat in the airplane cabin, door to door. Quoted per trip. ',
     h1: 'Your pet flies in the cabin, with someone who cares.',
     lede: 'A flight companion, sometimes called a flight nanny, flies with your small dog or cat in the passenger cabin, from your door to the person waiting at the other end. No cargo hold, and no flying alone.',
     price: null, unit: 'quoted for each trip',
@@ -585,9 +585,9 @@ const SERVICES = [
   },
   {
     slug: 'pet-transport', id: 'transport', quote: 'transport', name: 'Pet transport', short: 'Pet transport',
-    title: 'Long-Distance Pet Transport by Car from Belmont, NC',
-    metaTitle: 'Long-Distance Pet Transport by Car from Belmont, NC | Porchlight',
-    metaDesc: 'Door-to-door pet and puppy transport by car for moves, adoptions and long trips, with regular breaks and photo updates. Quoted by the trip. Based in Belmont, NC.',
+    title: 'Long-Distance Pet Transport by Car',
+    metaTitle: 'Long-Distance Pet Transport by Car | Porchlight',
+    metaDesc: 'Door-to-door pet and puppy transport by car for moves, adoptions and long trips, with regular breaks and photo updates. Quoted by the trip.',
     h1: 'Door to door by car, for moves and long trips.',
     lede: 'Moving, adopting a puppy from a rescue or breeder, or driving to a specialist hours away? We drive your pet there directly, with regular breaks and updates all the way.',
     price: null, unit: 'quoted by the trip',
@@ -651,8 +651,8 @@ const SERVICES = [
   },
   {
     slug: 'pet-wedding-attendant', id: 'event', quote: 'event', name: 'Pet wedding & event attendant', short: 'Wedding & event attendant',
-    title: 'Pet Wedding & Special Event Attendant in Belmont, NC',
-    metaTitle: 'Pet Wedding & Event Attendant in Belmont, NC | Porchlight Pet & Home Care',
+    title: 'Pet Wedding & Special Event Attendant',
+    metaTitle: 'Pet Wedding & Event Attendant | Porchlight Pet & Home Care',
     metaDesc: 'A dedicated sitter brings your dog to your wedding or special event for photos and the ceremony, handles walks and breaks, and gets them home. Packages from $300.',
     h1: 'Your dog at your wedding, without the worry.',
     lede: 'A dedicated sitter takes your dog to the venue for photos, handles the walks and potty breaks, and manages them through the ceremony or the party, so the only thing you have to do is enjoy the day.',
@@ -717,7 +717,7 @@ const SERVICES = [
       ['Second sitter', 'For three or more dogs or a packed timeline, per hour', '+$50'],
       ['Rehearsal or engagement photos', 'Up to 2 hours, one dog', '$150'],
       ['Wedding-night stay', 'Your sitter stays at your home overnight after the event, with the morning walk and breakfast', '$125'],
-      ['Travel', 'No charge inside our service area. Farther venues are quoted, at $2 a mile each way past it', 'In the quote']
+      ['Travel', 'Ask your sitter. Distant venues are quoted by the trip', 'In the quote']
     ],
     payBanner: ['50% to book', 'A 50% deposit holds your date, and the balance is due 14 days before the event.', 'Pay securely by card on this site. Cancel 30 or more days ahead for a full deposit refund. The meet-and-greet is free.'],
     faq: [
@@ -763,10 +763,10 @@ ${extra || ''}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www
 <a href="/about"${current === 'about' ? ' aria-current="page"' : ''}>About</a>
 <a href="/blog">Blog</a>
 <a href="/#pricing">Pricing</a>
-<a href="/#area">Service area</a>
+<a href="/#near">Find a sitter</a>
 <a href="/#faq">FAQ</a>
 <a href="/portal">Client login</a>
-<a class="btn btn-navy" href="/#booking">Book a visit</a>
+<a class="btn btn-navy" href="/#near">Find a sitter</a>
 </nav></div></header>
 `;
 
@@ -776,15 +776,14 @@ const footer = () => `
 <h2 class="display">Heading out of town? We’ll leave the light on.</h2>
 <p style="font-size:19px">New here? Start with the <a href="/intake">new client form</a> and a free meet-and-greet.</p>
 </div>
-<div class="cta-row"><a class="btn btn-navy" href="/#booking">Book a visit</a></div>
+<div class="cta-row"><a class="btn btn-navy" href="/#near">Find a sitter</a></div>
 </div></section>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-cols">
-<div style="max-width:340px"><p class="display" style="font-size:24px;color:#fff">Porchlight Pet &amp; Home Care</p><p style="margin-top:8px">Dog walking, pet sitting and home care in Belmont, NC and nearby.</p></div>
+<div style="max-width:340px"><p class="display" style="font-size:24px;color:#fff">Porchlight Pet &amp; Home Care</p><p style="margin-top:8px">Dog walking, pet sitting and home care and nearby.</p></div>
 <div><h4>Services</h4>${SERVICES.map(s => `<a href="/services/${s.slug}">${s.short}</a>`).join('')}</div>
-<div><h4>Areas</h4>${TOWN_PAGES.map(t => `<a href="/areas/${t.slug}">${t.name}, ${t.state}</a>`).join('')}</div>
 <div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Blog</a><a href="/become-a-pet-sitter">Become a sitter</a><a href="/intake">New client form</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
-<div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a><p style="padding:4px 0">Belmont, NC 28012</p></div>
+<div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a></div>
 </div>
 <div class="foot-base"><p>© 2026 Porchlight Pet &amp; Home Care.</p><p>Photos from <a href="https://unsplash.com/?utm_source=porchlight&amp;utm_medium=referral">Unsplash</a></p></div>
 </div></footer>
@@ -801,8 +800,7 @@ fetch('https://vnwifihyyivxjsdvxlsv.supabase.co/rest/v1/porchlight_services?sele
 
 const business = {
   '@type': 'LocalBusiness', '@id': SITE + '/#business', name: 'Porchlight Pet & Home Care', url: SITE,
-  address: { '@type': 'PostalAddress', addressLocality: 'Belmont', addressRegion: 'NC', postalCode: '28012', addressCountry: 'US' },
-  areaServed: TOWNS.map(t => ({ '@type': 'City', name: t + (SC_TOWNS.includes(t) ? ', SC' : ', NC') })), priceRange: '$$'
+  areaServed: { '@type': 'Country', name: 'United States' }, priceRange: '$$'
 };
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>\n`;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -835,6 +833,7 @@ function servicePage(s) {
   const others = SERVICES.filter(o => o !== s);
   return head(esc(s.metaTitle), esc(s.metaDesc), url, `<meta property="og:image" content="${s.hero.startsWith('/') ? SITE + s.hero : s.hero}">\n` + schema, 'services') + `
 <main>
+<p class="sitters-note" style="margin:0;padding:12px 16px;text-align:center;background:#F2B33D;color:#14233B;font-weight:600">Porchlight is signing up sitters now. Visits can only be booked where a sitter has joined. <a href="/for-sitters" style="color:#14233B">Pet sitter? Join us.</a></p>
 <section class="svc-hero"><div class="wrap">
 <div class="svc-hero-copy">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/services">Services</a></li><li aria-current="page">${s.name}</li></ol></nav>
@@ -929,9 +928,10 @@ function areaPage(t) {
   const heroSrc = t.hero.startsWith('http') ? t.hero : t.hero;
   return head(esc(t.metaTitle), esc(t.metaDesc), url, `<meta property="og:image" content="${heroSrc.startsWith('/') ? SITE + heroSrc : heroSrc}">\n` + schema, 'area') + `
 <main>
+<p class="sitters-note" style="margin:0;padding:12px 16px;text-align:center;background:#F2B33D;color:#14233B;font-weight:600">Porchlight is signing up sitters now. Visits can only be booked where a sitter has joined. <a href="/for-sitters" style="color:#14233B">Pet sitter? Join us.</a></p>
 <section class="svc-hero"><div class="wrap">
 <div class="svc-hero-copy">
-<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#area">Service area</a></li><li aria-current="page">${esc(t.name)}</li></ol></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#near">Find a sitter</a></li><li aria-current="page">${esc(t.name)}</li></ol></nav>
 <p class="eyebrow">${esc(loc)}${t.home ? ' · Home base' : ''}</p>
 <h1 class="display">${esc(t.h1)}</h1>
 <p class="lede">${esc(t.lede)}</p>
@@ -997,14 +997,15 @@ ${catPostsHtml()}
 
 function hubPage() {
   const url = `${SITE}/services`;
-  const desc = 'Overnight pet sitting, dog walking, drop-in visits, cat sitting, bird, reptile and fish care, home check-ins, pet taxi, flight companions, pet transport and wedding and event pet attendants in Belmont, Mt. Holly, Cramerton, McAdenville, Lowell, Ranlo, Clover, York and Lake Wylie, west of the Catawba River.';
+  const desc = 'Overnight pet sitting, dog walking, drop-in visits, cat sitting, bird, reptile and fish care, home check-ins, pet taxi, flight companions, pet transport and wedding and event pet attendants in your neighborhood.';
   const schema = ld({ '@context': 'https://schema.org', '@graph': [business, { '@type': 'ItemList', itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/services/${s.slug}`, name: s.title })) }] });
-  return head('Pet Sitting &amp; Home Care Services in Belmont, NC | Porchlight', desc, url, schema, 'services') + `
+  return head('Pet Sitting &amp; Home Care Services | Porchlight', desc, url, schema, 'services') + `
 <main>
+<p class="sitters-note" style="margin:0;padding:12px 16px;text-align:center;background:#F2B33D;color:#14233B;font-weight:600">Porchlight is signing up sitters now. Visits can only be booked where a sitter has joined. <a href="/for-sitters" style="color:#14233B">Pet sitter? Join us.</a></p>
 <section class="svc-hero"><div class="wrap" style="padding-bottom:56px">
 <div class="svc-hero-copy" style="flex-basis:100%">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Services</li></ol></nav>
-<h1 class="display">Pet sitting and home care in Belmont, NC.</h1>
+<h1 class="display">Pet sitting and home care.</h1>
 <p class="lede" style="max-width:720px">Everything happens in your home, by one person you’ve met first. Pick a service to see exactly what’s included.</p>
 </div></div></section>
 <section class="section"><div class="wrap"><div class="hub">
@@ -1025,8 +1026,7 @@ const ABOUT = {
     ['clock', 'We show up when we say we will', 'The booking calendar only offers times a sitter can actually make, drive included.'],
   ],
   facts: [
-    ['Home base', 'Belmont, NC'],
-    ['Founded by', 'Pete Volk, a Belmont dog owner who got tired of hoping for the best'],
+    ['Founded by', 'Pete Volk, a dog owner who got tired of hoping for the best'],
     ['Our rule for sitters', 'Would we trust them with our own pets? If the answer isn’t an easy yes, they don’t join.'],
     ['Pets in our lives', 'Oskar, Eden and Maizy at home, Kraig’s dog Bowie, and in loving memory Shamus and Pepper the cat'],
     ['Big dogs?', 'Love them. Strong pullers and all.']
@@ -1043,15 +1043,15 @@ const PACK = [
 
 function aboutPage() {
   const url = `${SITE}/about`;
-  const desc = 'Porchlight started when a kennel let our dogs down. Now we keep pets at home, with sitters you meet first, in Belmont, NC and nearby towns.';
+  const desc = 'Porchlight started when a kennel let our dogs down. Now we keep pets at home, with sitters you meet first, and nearby towns.';
   const schema = ld({ '@context': 'https://schema.org', '@graph': [
     business,
     { '@type': 'AboutPage', url, name: 'Our story | Porchlight Pet & Home Care', about: { '@id': SITE + '/#business' } },
-    { '@type': 'Person', name: 'Pete Volk', jobTitle: 'Founder', image: SITE + '/assets/img/pete/pete-portrait.jpg', worksFor: { '@id': SITE + '/#business' },
-      homeLocation: { '@type': 'Place', name: 'Belmont, NC' } }
+    { '@type': 'Person', name: 'Pete Volk', jobTitle: 'Founder', image: SITE + '/assets/img/pete/pete-portrait.jpg', worksFor: { '@id': SITE + '/#business' }, }
   ] });
-  return head('Our Story | Porchlight Pet &amp; Home Care, Belmont NC', esc(desc), url, schema, 'about') + `
+  return head('Our Story | Porchlight Pet &amp; Home Care', esc(desc), url, schema, 'about') + `
 <main>
+<p class="sitters-note" style="margin:0;padding:12px 16px;text-align:center;background:#F2B33D;color:#14233B;font-weight:600">Porchlight is signing up sitters now. Visits can only be booked where a sitter has joined. <a href="/for-sitters" style="color:#14233B">Pet sitter? Join us.</a></p>
 <section class="svc-hero"><div class="wrap">
 <div class="svc-hero-copy">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Our story</li></ol></nav>
@@ -1132,8 +1132,8 @@ function recruitPage() {
   const url = `${SITE}/become-a-pet-sitter`;
   const R = RECRUIT, keep = R.exampleBooking * R.keepPct / 100;
   const roverOwner = R.exampleBooking * (1 + R.rover.ownerFeePct / 100), roverSitter = R.exampleBooking * (1 - R.rover.sitterFeePct / 100);
-  const title = 'Pet Sitting Jobs in Belmont, NC | Become a Porchlight Sitter';
-  const desc = `Join Porchlight as an independent pet sitter or dog walker near Belmont, NC. Set your schedule, keep ${R.keepPct}% of every booking and get local clients.`;
+  const title = 'Pet Sitting Jobs | Become a Porchlight Sitter';
+  const desc = `Join Porchlight as an independent pet sitter or dog walker where you live. Set your schedule, keep ${R.keepPct}% of every booking and get local clients.`;
   const faq = [
     ['How much do I earn?', `You keep ${R.keepPct}% of every booking and 100% of tips. Our listed prices start at $${R.exampleBooking} for a 30-minute walk or visit, so a $${R.exampleBooking} booking pays you ${money(keep)}. Overnight stays and other services pay on the same split.`],
     ['Do I need experience?', 'You need to be comfortable and reliable with animals and with being in other people’s homes. Experience with your own pets counts. Tell us what you’ve done and we’ll talk through the rest.'],
@@ -1142,7 +1142,7 @@ function recruitPage() {
     ['What do you check before I start?', 'A conversation and references. Every client meets their sitter first, so you’ll be introduced at a free meet-and-greet.'],
     ['Do I need my own insurance?', 'Ask us in your conversation. We’ll explain what we expect before your first booking.'],
     ['Can I keep working with my own clients or on another platform?', 'Yes. You’re independent. If you use another platform, follow its rules about bookings that started there, and keep Porchlight bookings with Porchlight.'],
-    ['Which towns do you serve?', 'Belmont, Mt. Holly, Cramerton, McAdenville, Lowell, Ranlo and East Gastonia in North Carolina, and Lake Wylie, Clover, York, India Hook and Newport in South Carolina, west of the Catawba River.'],
+    ['Which areas are covered?', 'Sitters list the ZIP codes they serve. Enter yours on the home page to see who is near you.'],
     ['How soon will I hear back?', 'We read every application and reply within a few days to set up a conversation.']
   ];
   const schema = ld({ '@context': 'https://schema.org', '@graph': [
@@ -1164,11 +1164,12 @@ function recruitPage() {
   ];
   return head(esc(title), esc(desc), url, `<meta property="og:image" content="${SITE + hero}">\n` + schema, '') + `
 <main>
+<p class="sitters-note" style="margin:0;padding:12px 16px;text-align:center;background:#F2B33D;color:#14233B;font-weight:600">Porchlight is signing up sitters now. Visits can only be booked where a sitter has joined. <a href="/for-sitters" style="color:#14233B">Pet sitter? Join us.</a></p>
 <section class="svc-hero"><div class="wrap">
 <div class="svc-hero-copy">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Become a sitter</li></ol></nav>
 <p class="eyebrow">Become a Porchlight sitter</p>
-<h1 class="display">Pet sitting jobs near Belmont, NC. Keep more of what you earn.</h1>
+<h1 class="display">Pet sitting jobs near you. Keep more of what you earn.</h1>
 <p class="lede">Porchlight is a small, local pet-care business. We bring you the clients and handle booking, payment and visit reports. You do the part you love. Independent sitters keep ${R.keepPct}% of every booking and all of their tips.</p>
 <p class="price-tag"><b>${R.keepPct}%</b><span>of every booking is yours</span></p>
 <div class="cta-row"><a class="btn btn-amber" href="/sitter-application">Apply to join</a><a class="btn btn-ghost" href="#pay">How the pay works</a></div>
@@ -1212,7 +1213,7 @@ ${benefits.map(([ic, t, d]) => `<article class="inc"><span class="ic">${icon(ic)
 
 <section class="section tint"><div class="wrap">
 <div class="section-head"><p class="eyebrow">Where we’re looking</p><h2 class="display">Towns we serve</h2><p class="lede">We’re growing one neighborhood at a time. Sitters who live near their clients get the most work and the shortest drives.</p></div>
-<p class="lede" style="font-size:18px">${TOWN_PAGES.map(t => `<a href="/areas/${t.slug}">${esc(t.name)}, ${t.state}</a>`).join(' · ')}</p>
+<p class="lede" style="font-size:18px">Anywhere in the United States. You choose the ZIP codes you serve.</p>
 </div></section>
 
 <section class="section"><div class="wrap">
@@ -1231,10 +1232,9 @@ fs.writeFileSync(path.join(ROOT, 'become-a-pet-sitter.html'), recruitPage());
 fs.writeFileSync(path.join(ROOT, 'about.html'), aboutPage());
 SERVICES.forEach(s => fs.writeFileSync(path.join(ROOT, 'services', s.slug + '.html'), servicePage(s)));
 fs.mkdirSync(path.join(ROOT, 'areas'), { recursive: true });
-TOWN_PAGES.forEach(t => fs.writeFileSync(path.join(ROOT, 'areas', t.slug + '.html'), areaPage(t)));
 fs.writeFileSync(path.join(ROOT, 'services.html'), hubPage());
 
-const pages = ['', '/services', '/about'].concat(SERVICES.map(s => '/services/' + s.slug), TOWN_PAGES.map(t => '/areas/' + t.slug), ['/become-a-pet-sitter', '/quote', '/intake']);
+const pages = ['', '/services', '/about'].concat(SERVICES.map(s => '/services/' + s.slug), ['/become-a-pet-sitter', '/quote', '/intake']);
 /* Keep sitemap entries for pages this script doesn't build (blog, testimonials). */
 const prevSitemap = fs.existsSync(path.join(ROOT, 'sitemap.xml')) ? fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8') : '';
 const generated = new Set(pages.map(p => `${SITE}${p || '/'}`));

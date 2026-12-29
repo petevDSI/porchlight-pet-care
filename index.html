@@ -225,13 +225,9 @@ details p{margin-top:12px;color:var(--ink)}
 <a href="/about">About</a>
 <a href="/blog">Blog</a>
 <a href="#reviews">Reviews</a>
-<a href="#booking">Booking</a>
-<a href="#pricing">Pricing</a>
-<a href="/service-area">Service area</a>
-<a href="#faq">FAQ</a>
 <a href="/for-sitters">For sitters</a>
 <a href="/portal">Client login</a>
-<a class="btn btn-navy" href="#booking">Book a visit</a>
+<a class="btn btn-navy" href="#near">Find a sitter</a>
 </nav>
 </div>
 </header>
@@ -284,11 +280,12 @@ details p{margin-top:12px;color:var(--ink)}
 </div>
 </section>
 
-<section class="section" id="services">
+<section class="section noprice" id="services">
 <div class="wrap">
 <div class="section-head">
 <p class="eyebrow">What we do</p>
 <h2 class="display">Care for the pets, and the house they live in.</h2>
+<p class="lede">What you can look for from a sitter. Each sitter chooses their services and sets their own prices.</p>
 <p><a href="/services" style="font-weight:700">See every service in detail →</a></p>
 </div>
 <article class="feature">
@@ -296,10 +293,10 @@ details p{margin-top:12px;color:var(--ink)}
 <div class="feature-body">
 <p class="pill">Most requested for travel</p>
 <h3 class="display"><a href="/services/overnight-pet-sitting" style="color:inherit;text-decoration:none">Overnight stays</a></h3>
-<p class="copy">We sleep at your house, so your pets keep their own beds, their own yard and their own routine. Evening and morning walks, meals, and the mail brought in.</p>
+<p class="copy">Your sitter sleeps at your house, so your pets keep their own beds, their own yard and their own routine. Evening and morning walks, meals, and the mail brought in.</p>
 <div class="price-row">
 <p class="price"><span data-price="overnight">$99</span> <small>per night</small></p>
-<span class="cta-row" style="gap:10px"><a class="btn" href="#booking" data-pick="overnight">Check overnight dates</a><a class="btn" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)" href="/services/overnight-pet-sitting">What’s included</a></span>
+<span class="cta-row" style="gap:10px"><a class="btn" href="#near" data-pick="overnight">Find a sitter for overnights</a><a class="btn" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)" href="/services/overnight-pet-sitting">What’s included</a></span>
 </div>
 </div>
 </article>
@@ -359,7 +356,7 @@ details p{margin-top:12px;color:var(--ink)}
 <img src="https://images.unsplash.com/photo-1774790479490-dbf0f3a7fb60?auto=format&fit=crop&w=800&h=560&q=75" alt="A small dog peeking out of a carrier bag" loading="lazy">
 <div class="card-body">
 <h3><a class="card-link" href="/services/flight-companion">Flight companion</a></h3>
-<p>We fly with your small dog or cat in the cabin, from your door to the person waiting at the other end.</p>
+<p>A companion flies with your small dog or cat in the cabin, from your door to the person waiting at the other end.</p>
 <div class="card-foot"><p class="price"><small>Quoted per trip</small></p><a href="/services/flight-companion">How it works</a></div>
 </div>
 </article>
@@ -375,7 +372,7 @@ details p{margin-top:12px;color:var(--ink)}
 <img src="https://images.unsplash.com/photo-1664468975082-44f1eb1d8690?auto=format&fit=crop&w=800&h=560&q=75" alt="A golden retriever sniffing a bridal bouquet" loading="lazy">
 <div class="card-body">
 <h3><a class="card-link" href="/services/pet-wedding-attendant">Pet wedding &amp; event attendant</a></h3>
-<p>We take your dog to the venue for photos, handle walks and breaks, and manage them through the ceremony or party.</p>
+<p>A sitter takes your dog to the venue for photos, handle walks and breaks, and manage them through the ceremony or party.</p>
 <div class="card-foot"><p class="price"><small>Packages from</small> $300</p><a href="/services/pet-wedding-attendant">How it works</a></div>
 </div>
 </article>
@@ -394,16 +391,23 @@ details p{margin-top:12px;color:var(--ink)}
 <div class="tm-score" data-tm-score></div>
 </div>
 <div data-tm-carousel></div>
-<div class="cta-row" style="margin-top:28px"><a class="btn btn-ghost" href="/testimonials">Read all reviews</a><a class="btn btn-amber" href="#booking">Book a visit</a></div>
+<div class="cta-row" style="margin-top:28px"><a class="btn btn-ghost" href="/testimonials">Read all reviews</a><a class="btn btn-amber" href="#near">Book a visit</a></div>
 </div>
 </section>
 
 <section class="section booking" id="booking">
-<div class="wrap">
+<div class="wrap" id="sitter-wait">
+<div class="section-head" style="margin-bottom:0">
+<p class="eyebrow">Sitters wanted, pets welcome</p>
+<h2 class="display">We're signing up sitters now.</h2>
+<p class="lede">Tell us where you are and what your pets need, and we'll email you when a sitter is available near you.</p>
+<div class="cta-row"><a class="btn btn-amber" href="/quote?type=local">I need a sitter</a><a class="btn" style="background:transparent;color:#fff;border:1px solid #fff" href="/for-sitters">I'm a pet sitter</a></div>
+</div>
+</div>
+<div class="wrap" hidden>
 <div class="booking-intro">
 <div class="section-head" style="margin-bottom:0">
-<p class="eyebrow">Book the Porchlight team</p>
-<p class="lede">Our own team books <a href="/service-area" style="color:inherit">west of Charlotte, NC</a>.</p>
+<p class="eyebrow">How booking works</p>
 <h2 class="display">Only times we can actually keep.</h2>
 <p class="lede">The calendar knows where we already are that day and how long the drive to you takes. If a time shows as open, we can be at your door for it.</p>
 <p class="lede">Away for a week, or need a walk every weekday? Pick one or more times, choose how often, and send it all as one request.</p>
@@ -571,7 +575,7 @@ details p{margin-top:12px;color:var(--ink)}
 </div>
 </section>
 
-<section class="section why">
+<section class="section why" hidden>
 <div class="wrap">
 <img src="https://images.unsplash.com/photo-1789352050543-b1bbc066fefc?auto=format&fit=crop&w=1200&q=75" alt="View from a covered front porch onto a quiet, tree-lined street" loading="lazy">
 <div class="why-copy">
@@ -589,7 +593,7 @@ details p{margin-top:12px;color:var(--ink)}
 </div>
 </section>
 
-<section class="section pricing" id="pricing">
+<section class="section pricing" id="pricing" hidden>
 <div class="wrap">
 <div class="section-head">
 <p class="eyebrow">Pricing</p>
@@ -613,7 +617,7 @@ details p{margin-top:12px;color:var(--ink)}
 </div>
 </section>
 
-<section class="section faq" id="faq">
+<section class="section faq" id="faq" hidden>
 <div class="wrap">
 <div class="section-head">
 <p class="eyebrow">Questions</p>
@@ -634,11 +638,11 @@ details p{margin-top:12px;color:var(--ink)}
 <section class="closing">
 <div class="wrap">
 <div style="max-width:640px;display:flex;flex-direction:column;gap:8px">
-<h2 class="display">Heading out of town? We'll leave the light on.</h2>
-<p style="font-size:19px">Holiday dates fill first. Request yours now.</p>
+<h2 class="display">Need a sitter? We'll leave the light on.</h2>
+<p style="font-size:19px">Tell us where you are and we'll let you know when a sitter is available.</p>
 </div>
 <div class="cta-row">
-<a class="btn btn-navy" href="#booking">Book a visit</a>
+<a class="btn btn-navy" href="#near">Find a sitter</a>
 </div>
 </div>
 </section>

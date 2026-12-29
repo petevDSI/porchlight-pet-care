@@ -6,7 +6,7 @@ insert into public.porchlight_legal_docs (doc_key, version, title, sha256, url) 
   ('home-safety', '2026-11-13.5', 'Home Standards, Cameras and Safety Policy', '990e95c7d19cde8fc4c2728221f4be5d31f12d2a1290b99b9c6d20a32937908a', '/legal/home-standards-and-safety'),
   ('overnight', '2026-11-13.5', 'Overnight Stay Addendum', '1524c18d99f84b15de5ce60ca4b0edcca7974035b8fb821fc2d2a417e7749ab4', '/legal/overnight-addendum'),
   ('owner', '2026-11-13.5', 'Owner Service Agreement and Release', 'c8cced4d527e60f24f5b2e02af4e6fe3f95915e01bfeed7082c98fd5e9668a47', '/legal/owner-agreement'),
-  ('privacy', '2026-11-13.5', 'Privacy Policy', '61c3fa48a54bc905a2352af7d899bc6bb4f28193c1e35305177a7e10153a960a', '/legal/privacy-policy'),
+  ('privacy', '2026-12-28', 'Privacy Policy', 'e2087e3c37f0f5a86910b2877049891c0e75866a62fbfd87a2cefd36d9301b64', '/legal/privacy-policy'),
   ('sitter', '2026-11-13.5', 'Independent Sitter Agreement', 'a12b9e692301257362299af19921fd6f6bd7b0fe3aaff8f68a373106a28d38ad', '/legal/sitter-agreement'),
   ('terms', '2026-11-13.5', 'Terms of Service', '22f7bf180fadd1bdbf9fbe2df8e7c33982c91ff8947c651168f327b6678fa84a', '/legal/terms-of-service')
 on conflict (doc_key, version) do nothing;

@@ -6,7 +6,7 @@ slug: cat-sitter-cost
 excerpt: Cat sitter pricing depends on visit length, number of cats, holidays and overnight stays. Here is how it adds up for a typical trip, with real local numbers.
 refs: International Cat Care|https://icatcare.org; American Association of Feline Practitioners|https://catvets.com
 ---
-Cat sitter rates are set by each sitter or company, so there is no single national price you can count on. What you can do is understand what drives the total, so you can compare quotes fairly. Below are the factors that matter, followed by what we charge at Porchlight in the Belmont, NC area.
+Cat sitter rates are set by each sitter or company, so there is no single national price you can count on. What you can do is understand what drives the total, so you can compare quotes fairly. Below are the factors that matter, followed by example prices. Each sitter sets their own, so treat these as a starting point.
 
 ## What changes the price
 
@@ -18,18 +18,18 @@ Cat sitter rates are set by each sitter or company, so there is no single nation
 - **Medication.** Some sitters charge extra for injections such as insulin. Ask up front.
 - **Travel distance.** Sitters who charge a trip fee will cost more if you live outside their usual area.
 
-## What Porchlight charges
+## Example prices
 
 - **Cat visit:** $30 for about 30 minutes, one or two cats
 - **Each additional pet:** +$5 per visit
 - **Holidays:** +$10 per visit
 - **Overnight stay:** $99, with the sitter staying the night
 
-You pay securely by card on the site. Current prices are always on the [cat sitting page](/services/cat-sitting).
+These are examples only. Ask your sitter for their own prices.
 
 ## Three example trips
 
-These use our listed prices and one cat, with one visit a day.
+These use the example prices above and one cat, with one visit a day.
 
 1. **A weekend (Friday to Sunday, 3 visits):** 3 x $30 = **$90**
 2. **A week (7 visits):** 7 x $30 = **$210**
@@ -57,4 +57,4 @@ Ask each sitter the same questions so the numbers line up:
 
 Once a day suits most healthy adult cats on a short trip. Kittens, seniors and cats with health needs do better with two. Our guide to [how often a sitter should visit](/blog/caring-for-cats-while-away) walks through the options.
 
-We serve Belmont, Mt. Holly, Cramerton, Lake Wylie and nearby towns west of the Catawba River. If you would like a quote for your dates, you can [book a free meet-and-greet](/services/cat-sitting) first.
+Porchlight is signing up sitters now. [Tell us where you are](/quote?type=local) and we will email you when a sitter is available near you.

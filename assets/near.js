@@ -16,13 +16,14 @@
   function show(d) {
     list.textContent = '';
     if (label) label.textContent = 'Pet sitting near ' + d.near;
-    if (d.porchlight_team) list.appendChild(card('#booking', 'Porchlight team', 'Book online, west of Charlotte, NC'));
     d.sitters.forEach(function (s) {
       list.appendChild(card('/' + encodeURIComponent(s.slug), s.name, (s.area ? s.area + ' · ' : '') + (s.miles < 1 ? 'under 1 mile' : 'about ' + s.miles + ' miles')));
     });
-    if (!d.porchlight_team && !d.sitters.length) {
+    if (!d.sitters.length) {
       var p = el('p', 'No sitters listed near ' + d.near + ' yet. Know a great one? ');
       p.appendChild(el('a', 'Invite them to set up a page', { href: '/for-sitters' }));
+      p.appendChild(document.createTextNode('. Need care? '));
+      p.appendChild(el('a', 'Tell us where you are', { href: '/quote?type=local' }));
       list.appendChild(p);
     }
   }

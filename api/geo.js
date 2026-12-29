@@ -2,8 +2,6 @@
 // the visitor types. Nothing is stored.
 const { places, rpc, miles, nearestBig, townsFor } = require('./_lib/common');
 
-const HOME = [35.2429, -81.0373]; // Porchlight's own team (west of Charlotte)
-const HOME_RADIUS = 30;
 const NEAR_MILES = 40;
 
 module.exports = async (req, res) => {
@@ -34,7 +32,6 @@ module.exports = async (req, res) => {
     ok: true,
     // A typed ZIP shows its own town; an IP guess is only good to the nearest large city.
     near: zip ? city + ', ' + state : nearestBig(lat, lng),
-    porchlight_team: miles(lat, lng, HOME[0], HOME[1]) <= HOME_RADIUS,
     sitters: sitters.slice(0, 8),
   });
 };

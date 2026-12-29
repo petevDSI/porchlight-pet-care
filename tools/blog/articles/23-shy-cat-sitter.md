@@ -42,4 +42,4 @@ In these cases, a sitter should contact you and your vet. See [what a sitter che
 
 ## What we do
 
-Our cat visits include time to find your cat, check them over and send you a photo and note. If your cat stays out of sight, we will tell you how we confirmed they were okay. See our [cat sitting service](/services/cat-sitting) or ask about a free meet-and-greet in Belmont, Mt. Holly, Cramerton, Lake Wylie and nearby.
+Our cat visits include time to find your cat, check them over and send you a photo and note. If your cat stays out of sight, we will tell you how we confirmed they were okay. See our [cat sitting service](/services/cat-sitting) or [tell us where you are](/quote?type=local) so we can email you when a sitter is available.

@@ -119,6 +119,16 @@
     call({ action: 'setup', token: token }).then(function (x) { location.href = x.url; }).catch(failed);
   }
 
+  // The sitter's note and photos, once they have sent them.
+  function visitReport(token) {
+    var slot = h('div'); app.appendChild(slot);
+    call({ action: 'report', token: token }).then(function (x) {
+      var r = x.report; if (!r) return;
+      slot.appendChild(panel(h('h2', { text: 'Visit report' }), r.note ? h('p', { text: r.note, style: 'white-space:pre-wrap' }) : null,
+        r.photos.length ? h('div', { class: 'photos' }, r.photos.map(function (u) { return h('a', { href: u, target: '_blank', rel: 'noopener' }, h('img', { src: u, alt: 'Photo from your visit' })); })) : null));
+    }).catch(function () {});
+  }
+
   function payView(token) {
     var saved = q.get('saved'); q.delete('saved');
     var before = saved ? call({ action: 'saved', token: token, session: saved }).catch(function () {}) : Promise.resolve();
@@ -134,6 +144,7 @@
           h('dt', { text: 'Total' }), h('dd', { text: usd(d.total_cents) })));
       app.appendChild(box);
       track(token, app);
+      if (['accepted', 'paid', 'completed'].indexOf(d.status) >= 0) visitReport(token);
       var err = say('', true); err.hidden = true;
       function fail(e) { err.hidden = false; err.textContent = e.message; box.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); }
       var note = {

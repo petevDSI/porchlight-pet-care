@@ -1543,7 +1543,7 @@
           loc ? { depart_lat: loc.lat, depart_lng: loc.lng, depart_acc_m: loc.acc } : {}));
       })
         .then(function () { return setStatus(b.id, 'completed'); })
-        .then(function () { b.status = 'completed'; drawTimes(); P.toast('Report sent to the client portal'); })
+        .then(function () { b.status = 'completed'; drawTimes(); P.toast('Report sent to the client'); sb.functions.invoke('porchlight-sites', { body: { action: 'flush' } }).catch(function () {}); })
         .catch(function (e) { P.toast(P.errMsg(e)); done.disabled = false; });
     });
     var saveDraft = h('button', { class: 'btn ghost', type: 'button', text: 'Save note', onclick: function () {
@@ -1581,7 +1581,7 @@
       h('div', { class: 'row' }, addPhotos, saveDraft, fileIn),
       photoGrid,
       h('div', null, done),
-      h('p', { class: 'small muted', text: 'The client sees this note and these photos in their portal.' })));
+      h('p', { class: 'small muted', text: 'The client sees this note and these photos in their portal. They get an email when you first mark the visit done.' })));
   }
 
   /* ================= Clients ================= */

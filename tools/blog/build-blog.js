@@ -120,6 +120,10 @@ const IMG = {
   "dog-in-wedding-attendant": { ...L("eden-puppy", "50% 68%"), alt: "A happy puppy running across the grass" },
 };
 Object.assign(IMG, {
+  "how-long-can-a-dog-be-left-alone": { ...L("maizy-window", "50% 55%"), alt: "A small dog watching from a window bed" },
+  "how-much-to-tip-a-pet-sitter": { ...L("couch-pile", "50% 35%"), alt: "Dogs and cats snuggled together on a couch at home" },
+  "how-much-does-rover-take-from-sitters": { ...L("akita-cat", "50% 50%"), alt: "A dog and a cat meeting on a porch" },
+  "how-much-to-charge-for-dog-walking": { ...L("pack-hilltop", "50% 60%"), alt: "Three dogs resting in a grassy field" },
   "start-a-pet-sitting-business": { ...L("pack-hilltop", "50% 60%"), alt: "Three dogs resting in a grassy field" },
   "how-to-set-pet-sitting-rates": { ...L("couch-pile", "50% 35%"), alt: "Dogs and cats on a couch" },
   "get-your-first-pet-sitting-clients": { ...L("akita-cat", "50% 50%"), alt: "A dog and a cat meeting on a porch" },
@@ -137,6 +141,9 @@ const imgTag = (p, hero) => {
   if (!i) return "";
   return `<img src="${i.src}" alt="${esc(i.alt)}" width="1200" height="675"${i.pos ? ` style="object-position:${i.pos}"` : ""} ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 };
+const absImg = (src) => (src.startsWith("/") ? SITE + src : src);
+// Keeps the brand in the tab title only when the whole thing still fits in search results
+const pageTitle = (t) => ((t + " | Porchlight").length <= 60 ? t + " | Porchlight" : t);
 // Related service page per category, shown in the end-of-article box
 const SERVICE_LINKS = {
   default: [["Overnight pet sitting", "/services/overnight-pet-sitting"], ["Dog walking", "/services/dog-walking"], ["Drop-in visits", "/services/drop-in-visits"]],
@@ -165,7 +172,7 @@ const urlOf = (p) => `${cfg.base}/${p.slug}`;
 const LOGO = `<svg aria-hidden="true" width="38" height="44" viewBox="0 0 38 44" fill="none"><path d="M19 2v5" stroke="#14233B" stroke-width="2.5" stroke-linecap="round"/><path d="M6 16 19 7l13 9z" fill="#14233B"/><rect x="9" y="16" width="20" height="21" rx="3" fill="#F2B33D" stroke="#14233B" stroke-width="2.5"/><path d="M19 22c2.6 2.6 3.6 4.6 3.6 6.4a3.6 3.6 0 0 1-7.2 0c0-1.8 1-3.8 3.6-6.4z" fill="#FFFFFF"/><path d="M13 41h12" stroke="#14233B" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const FAVICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 44'%3E%3Cpath d='M6 16 19 7l13 9z' fill='%2314233B'/%3E%3Crect x='9' y='16' width='20' height='21' rx='3' fill='%23F2B33D' stroke='%2314233B' stroke-width='2.5'/%3E%3C/svg%3E">`;
 
-const head = ({ title, desc, path: p, extra = "" }) => `<!doctype html>
+const head = ({ title, desc, path: p, image = "/assets/img/pack/couch-pile.jpg", extra = "" }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -177,6 +184,9 @@ const head = ({ title, desc, path: p, extra = "" }) => `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${p}">
+<meta property="og:site_name" content="Porchlight Pet &amp; Home Care">
+<meta property="og:image" content="${esc(absImg(image))}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.blogTitle)}" href="${cfg.base}/feed.xml">
 ${FAVICON}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -291,11 +301,13 @@ function articlePage(p, i) {
   const svc = SERVICE_LINKS[p.category] || SERVICE_LINKS.default;
   const ld = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt,
-    datePublished: p.date, dateModified: p.date, articleSection: p.category,
-    author: { "@type": "Organization", name: AUTHOR }, mainEntityOfPage: SITE + urlOf(p),
+    datePublished: p.date, dateModified: p.updated || p.date, articleSection: p.category,
+    ...(IMG[p.slug] ? { image: absImg(IMG[p.slug].src) } : {}),
+    author: { "@type": "Organization", name: AUTHOR, url: SITE + "/about" }, mainEntityOfPage: SITE + urlOf(p),
     publisher: { "@type": "LocalBusiness", "@id": SITE + "/#business", name: "Porchlight Pet & Home Care" },
   };
-  write(path.join(OUT, p.slug + ".html"), `${head({ title: `${p.title} | Porchlight Pet & Home Care`, desc: p.excerpt, path: urlOf(p), extra: `<meta property="article:published_time" content="${p.date}">\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` })}
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Home", "/"], [cfg.sitters ? "Sitter blog" : "Blog", cfg.base], [p.title, urlOf(p)]].map(([name, u], n) => ({ "@type": "ListItem", position: n + 1, name, item: SITE + u })) };
+  write(path.join(OUT, p.slug + ".html"), `${head({ title: pageTitle(p.title), desc: p.excerpt, path: urlOf(p), image: IMG[p.slug] && IMG[p.slug].src, extra: `<meta property="article:published_time" content="${p.date}">\n<meta property="article:modified_time" content="${p.updated || p.date}">\n<script type="application/ld+json">${JSON.stringify(ld)}</script>\n<script type="application/ld+json">${JSON.stringify(crumbs)}</script>` })}
 <body>
 ${header()}
 <main id="top">
@@ -305,7 +317,7 @@ ${header()}
 <header>
 <p class="meta"><span class="tag">${p.icon} ${esc(p.category)}</span></p>
 <h1 class="display">${esc(p.title)}</h1>
-<p class="byline">By ${esc(AUTHOR)} &middot; <time datetime="${p.date}">${fmtDate(p.date)}</time> &middot; ${p.minutes} min read</p>
+<p class="byline">By ${esc(AUTHOR)} &middot; <time datetime="${p.date}">${fmtDate(p.date)}</time>${p.updated && p.updated !== p.date ? ` &middot; Updated <time datetime="${p.updated}">${fmtDate(p.updated)}</time>` : ""} &middot; ${p.minutes} min read</p>
 </header>
 ${imgTag(p, true) ? `<figure class="hero">${imgTag(p, true)}</figure>` : ""}
 <div class="prose">
@@ -355,7 +367,7 @@ for (const b of BLOGS) {
   indexPage();
   posts.forEach(articlePage);
   feed();
-  entries.push({ loc: cfg.base, date: posts[0].date }, ...posts.map((p) => ({ loc: urlOf(p), date: p.date })));
+  entries.push({ loc: cfg.base, date: posts[0].date }, ...posts.map((p) => ({ loc: urlOf(p), date: p.updated || p.date })));
   console.log(`Built ${posts.length} articles -> ${cfg.base.slice(1)}/`);
 }
 sitemap(entries);

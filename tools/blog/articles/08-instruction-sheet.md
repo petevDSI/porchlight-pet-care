@@ -1,5 +1,6 @@
 ---
-title: How to Write a Pet Care Instruction Sheet Your Sitter Will Actually Use
+title: Pet Sitter Instructions Template You Can Copy
+updated: 2026-12-29
 date: 2026-08-20
 category: Travel Prep
 slug: pet-care-instruction-sheet
@@ -7,6 +8,20 @@ excerpt: A clear one-to-two page sheet prevents most mistakes. Use this template
 refs: American Veterinary Medical Association|https://www.avma.org; ASPCA|https://www.aspca.org
 ---
 You know your pet's routine by heart, so it is easy to forget how much of it lives only in your head. A written instruction sheet gives your sitter confidence and gives your pet consistent care.
+
+## Copy this template
+
+- Pet name, age, weight and microchip number:
+- My phone and backup contact:
+- Vet and 24-hour clinic:
+- Breakfast (food, amount, time):
+- Dinner (food, amount, time):
+- Treats allowed and foods to avoid:
+- Medication (name, dose, time, method):
+- Walks or litter routine:
+- Fears, triggers and hiding spots:
+- Door codes, alarm and thermostat:
+- Spending limit for emergency vet care:
 
 ## Keep it short and scannable
 

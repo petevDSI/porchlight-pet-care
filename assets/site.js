@@ -322,6 +322,7 @@
     var f = document.getElementById('foot'), by = f.querySelector('.by');
     f.insertBefore(h('p', { class: 'serif', text: d.business_name }), by);
     if (d.contact_email) f.insertBefore(h('p', null, h('a', { href: 'mailto:' + d.contact_email, text: d.contact_email })), by);
+    f.insertBefore(h('p', null, h('a', { href: '/my-pets', text: 'Already a client? Update your pet and home details' })), by);
   }
 
   if (q.get('pay')) return payView(q.get('pay'));

@@ -366,9 +366,43 @@
   }
 
   var openClient = null;
+  function schedulePanel() {
+    var box = panel('Today and coming up'), body = h('div', { class: 'stack' }, h('p', { class: 'muted', text: 'Loading…' }));
+    add(box, body);
+    var CODE = { door_code: 'Door', lockbox_code: 'Lockbox', alarm_code: 'Alarm', wifi: 'Wi-Fi' };
+    function line(label, text) { return text ? add(h('p'), h('strong', { text: label + ': ' }), h('span', { text: text })) : null; }
+    function card(v) {
+      var codes = h('div');
+      if (v.has_codes && v.codes_open) codes.appendChild(button('Show entry codes', function () {
+        rpc('porchlight_site_codes', { p_request: v.id }).then(function (k) {
+          P.clear(codes); Object.keys(CODE).forEach(function (n) { if (k[n]) codes.appendChild(line(CODE[n], k[n])); });
+        }).catch(fail);
+      }, 'sm'));
+      else codes.appendChild(h('p', { class: 'small muted', text: !v.has_codes ? 'No entry codes saved by this client.'
+        : v.status === 'accepted' ? 'Entry codes unlock once this visit is paid.' : 'Entry codes unlock ' + P.fmtDay(v.codes_from) + ' at ' + P.fmtTime(v.codes_from) + '.' }));
+      var when = P.fmtDay(v.start_at) + ', ' + P.fmtTime(v.start_at);
+      var el = add(h('details', { class: 'item' }),
+        h('summary', { text: when + ' · ' + v.client_name + ' · ' + v.service_name + (v.pets.length ? ' · ' + v.pets.map(function (p) { return p.name; }).join(', ') : '') }),
+        add(h('p'), h('a', { href: 'https://maps.google.com/?q=' + encodeURIComponent(v.address || ''), target: '_blank', rel: 'noopener', text: v.address || 'No address' })),
+        v.phone ? add(h('p'), h('a', { href: 'tel:' + String(v.phone).replace(/[^0-9+]/g, ''), text: v.phone })) : null,
+        codes, line('House instructions', v.house_notes), line('This visit', v.request_notes), line('Your private notes', v.private_notes));
+      v.pets.forEach(function (p) {
+        add(el, h('h3', { text: p.name + (p.species ? ' (' + p.species + ')' : '') }), line('Feeding', p.feeding), line('Medications', p.medications), line('Vet', p.vet), line('Notes', p.notes));
+      });
+      return el;
+    }
+    rpc('porchlight_site_schedule').then(function (list) {
+      P.clear(body);
+      if (!list.length) return body.appendChild(h('p', { class: 'muted', text: 'No booked visits in the next two weeks.' }));
+      var today = new Date().toDateString();
+      list.forEach(function (v) { var el = card(v); el.open = new Date(v.start_at).toDateString() === today; body.appendChild(el); });
+    }).catch(function () { P.clear(body); add(body, h('p', { class: 'muted', text: 'The schedule is not open yet.' })); });
+    return box;
+  }
+
   function clientsPanel(d) {
     var box = panel('Clients and pets'), body = h('div', { class: 'stack' }, h('p', { class: 'muted', text: 'Loading…' }));
-    add(box, h('p', { class: 'small muted', text: 'Everyone who books you is added here. Other sitters cannot see your list.' }), body);
+    add(box, h('p', { class: 'small muted', text: 'Everyone who books you is added here. Other sitters cannot see your list. Clients update their own pets and home details at porchlightpetcare.com/my-pets.' }), body);
     function form(fields, values) {
       var inputs = {}, grid = h('div', { class: 'grid' });
       fields.forEach(function (f) {
@@ -377,7 +411,7 @@
       });
       return { el: grid, value: function () { var o = {}; Object.keys(inputs).forEach(function (k) { o[k] = inputs[k].value; }); return o; } };
     }
-    var CLIENT = [['name', 'Name'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['notes', 'Notes (entry, alarm, preferences)', true]];
+    var CLIENT = [['name', 'Name'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['notes', 'Your private notes (clients cannot see these; no codes here)', true]];
     var PET = [['name', 'Pet name'], ['species', 'Kind of animal'], ['breed', 'Breed'], ['age', 'Age'], ['feeding', 'Feeding', true], ['medications', 'Medications', true], ['vet', 'Vet', true], ['notes', 'Behavior and other notes', true]];
     function clientForm(c) {
       var f = form(CLIENT, c);
@@ -489,7 +523,7 @@
         P.clear(app);
         if (!d.site && !d.can_create) return app.appendChild(add(panel('Coming soon'), h('p', { text: 'New sitter pages are not open yet. Email hello@porchlightpetcare.com to be told when they are.' })));
         if (!d.site) return app.appendChild(siteForm(d));
-        add(app, requests(d), clientsPanel(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), feeChoice(d), payments(d), badges(d.site));
+        add(app, schedulePanel(), requests(d), clientsPanel(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), feeChoice(d), payments(d), badges(d.site));
         if (d.open_walk) startWatch(d.open_walk.id);
       }).catch(function (e) { P.clear(app).appendChild(say(P.errMsg(e), true)); });
     });

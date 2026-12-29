@@ -786,7 +786,7 @@ const footer = () => `
 <div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Blog</a><a href="/become-a-pet-sitter">Become a sitter</a><a href="/intake">New client form</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
 <div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a><p style="padding:4px 0">Belmont, NC 28012</p></div>
 </div>
-<div class="foot-base"><p>© 2026 Porchlight Pet &amp; Home Care. Insured and bonded.</p><p>Photos from <a href="https://unsplash.com/?utm_source=porchlight&amp;utm_medium=referral">Unsplash</a></p></div>
+<div class="foot-base"><p>© 2026 Porchlight Pet &amp; Home Care.</p><p>Photos from <a href="https://unsplash.com/?utm_source=porchlight&amp;utm_medium=referral">Unsplash</a></p></div>
 </div></footer>
 <script>
 /* Keep prices in sync with the booking system. */
@@ -1023,7 +1023,6 @@ const ABOUT = {
     ['camera', 'You can check for yourself', 'A note and photos after every visit, straight to your phone and your client portal. No taking anyone’s word for it.'],
     ['mail', 'A home that smells like home', 'Your pets live in your house, with their own bedding and a clean, familiar space. Your home is respected too: no guests, no snooping, keys labeled with a code and never your address.'],
     ['clock', 'We show up when we say we will', 'The booking calendar only offers times a sitter can actually make, drive included.'],
-    ['shield', 'Insured and bonded', 'Pet-care liability insurance and a bond, and we’re happy to show you the paperwork.']
   ],
   facts: [
     ['Home base', 'Belmont, NC'],
@@ -1140,8 +1139,8 @@ function recruitPage() {
     ['Do I need experience?', 'You need to be comfortable and reliable with animals and with being in other people’s homes. Experience with your own pets counts. Tell us what you’ve done and we’ll talk through the rest.'],
     ['Am I an employee?', 'No. You work as an independent contractor. You choose which requests to accept, you set your own availability, and you’re responsible for your own taxes. We report your earnings as the IRS requires.'],
     ['How do I get paid?', 'Clients pay Porchlight when they book. We pay you for the visits you complete, and we’ll explain the schedule when you start.'],
-    ['What do you check before I start?', 'A background check, a conversation, and references. Every client meets their sitter first, so you’ll be introduced at a free meet-and-greet.'],
-    ['Do I need my own insurance?', 'Ask us in your conversation. We’ll explain what is covered and what we expect before your first booking.'],
+    ['What do you check before I start?', 'A conversation and references. Every client meets their sitter first, so you’ll be introduced at a free meet-and-greet.'],
+    ['Do I need my own insurance?', 'Ask us in your conversation. We’ll explain what we expect before your first booking.'],
     ['Can I keep working with my own clients or on another platform?', 'Yes. You’re independent. If you use another platform, follow its rules about bookings that started there, and keep Porchlight bookings with Porchlight.'],
     ['Which towns do you serve?', 'Belmont, Mt. Holly, Cramerton, McAdenville, Lowell, Ranlo and East Gastonia in North Carolina, and Lake Wylie, Clover, York, India Hook and Newport in South Carolina, west of the Catawba River.'],
     ['How soon will I hear back?', 'We read every application and reply within a few days to set up a conversation.']
@@ -1200,12 +1199,11 @@ ${benefits.map(([ic, t, d]) => `<article class="inc"><span class="ic">${icon(ic)
 <li>${tick('#F2B33D')}<div><b>Reliable and kind with animals</b><span>Dogs, cats, birds, reptiles and small pets all need care. Tell us what you’re comfortable with.</span></div></li>
 <li>${tick('#F2B33D')}<div><b>Trustworthy in people’s homes</b><span>Clients give us keys and codes. You’ll treat their home the way you’d want yours treated.</span></div></li>
 <li>${tick('#F2B33D')}<div><b>18 or older, with transportation</b><span>You’ll need a way to get to clients in your towns.</span></div></li>
-<li>${tick('#F2B33D')}<div><b>Willing to pass a background check</b><span>Required before anyone works with a Porchlight client.</span></div></li>
 <li>${tick('#F2B33D')}<div><b>Good at communicating</b><span>A quick note and a photo after every visit is part of the job.</span></div></li>
 </ul></div>
 <div class="checklist"><h3>How you get started</h3><p class="sub">From application to your first booking.</p><ul>
 <li>${tick('#14233B')}<div><b>Apply (about ten minutes)</b><span>Tell us about yourself, the animals you’re comfortable with and when you’re free.</span></div></li>
-<li>${tick('#14233B')}<div><b>Talk with us</b><span>A conversation, two references and a background check.</span></div></li>
+<li>${tick('#14233B')}<div><b>Talk with us</b><span>A conversation and two references.</span></div></li>
 <li>${tick('#14233B')}<div><b>Meet your first client</b><span>We introduce you at a free meet-and-greet so the pets and owners know you.</span></div></li>
 <li>${tick('#14233B')}<div><b>Start taking bookings</b><span>Accept the requests that fit your schedule, in the towns you choose.</span></div></li>
 </ul></div>

@@ -16,6 +16,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/services.css">
+<style>
+.fs-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;align-items:center}
+.fs-hero img,.fs-card>img,.fs-strip img{width:100%;height:auto;display:block;object-fit:cover}
+.fs-hero img{aspect-ratio:4/3;border-radius:24px}
+.fs-hero h1{font-size:clamp(36px,6vw,56px);line-height:1.05}
+.fs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:28px}
+.fs-card{border:1px solid #DDE2EA;border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.fs-card>img{aspect-ratio:4/3}
+.fs-body{padding:26px;display:flex;flex-direction:column;gap:14px;flex:1}
+.fs-body h3{font-size:18px}
+.fs-body ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.fs-body li{position:relative;padding-left:30px}
+.fs-body li::before{position:absolute;left:0;top:2px;width:21px;height:21px;border-radius:50%;text-align:center;line-height:21px;font-size:13px;font-weight:700}
+.pros li::before{content:"\2713";background:#DCEFE0;color:#1D6B35}
+.cons li::before{content:"\2013";background:#FBE4DD;color:#9A3418}
+.fs-body .btn{margin-top:auto}
+.fs-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:44px}
+.fs-strip img{aspect-ratio:3/4;border-radius:18px}
+.fs-table{width:100%;border-collapse:collapse;margin-top:16px}
+.fs-table th,.fs-table td{text-align:left;padding:12px 10px;border-bottom:1px solid #DDE2EA;vertical-align:top}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="wrap">
@@ -26,47 +47,31 @@
 <a href="/services">Services</a>
 <a href="/about">About</a>
 <a href="/blog">Blog</a>
-<a href="/#pricing">Pricing</a>
-<a href="/#area">Service area</a>
 <a href="/#faq">FAQ</a>
-<a href="/portal">Client login</a>
+<a href="/my-pets">Client login</a>
 <a class="btn btn-navy" href="/#booking">Book a visit</a>
 </nav></div></header>
 <main>
 <div class="wrap" style="padding-top:48px;padding-bottom:64px">
-<h1 class="display">For pet sitters</h1>
-<p>Two ways to work with Porchlight. Pick the one that fits how you like to work.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:28px">
-<section style="border:1px solid #DDE2EA;border-radius:24px;padding:28px">
-<h2 class="display">Join our team</h2>
-<p>We bring you local clients as an independent contractor.</p>
-<ul><li>You keep 88% of every booking and 100% of tips</li><li>Clients pay Porchlight, and we pay you</li><li>References and a conversation first</li><li>Listed prices to start from</li></ul>
-<p><a class="btn btn-navy" href="/become-a-pet-sitter">Apply to join</a></p>
-</section>
-<section style="border:1px solid #DDE2EA;border-radius:24px;padding:28px">
-<h2 class="display">Run your own page</h2>
-<p>Your business, your name, your clients, at porchlightpetcare.com/your-name.</p>
-<ul><li>No charge for the page; 10% service fee per booking</li><li>You choose who pays the fee: client, split or you</li><li>Card processing fees come out of your side</li><li>You set your prices, and handle your own insurance and taxes</li><li>Optional Insured, Bonded and Background checked badges</li></ul>
-<p><a class="btn btn-navy" href="/my-site">Get your own page</a></p>
-</section>
+<div class="fs-hero"><div><h1 class="display">Get paid to care for pets</h1><p style="margin-top:14px">There are two ways to work with Porchlight. Compare the pros and cons, then pick the one that fits how you like to work.</p><p style="margin-top:14px;color:#4A5670">Porchlight is new and still building its client list, so neither option promises a number of bookings.</p></div><img src="/assets/img/pack/pack-hilltop.jpg" alt="Dogs resting on a grassy hilltop with mountains behind them" width="1024" height="768"></div>
+<div class="fs-grid">
+<section class="fs-card"><img src="/assets/img/family/susan-eden-shamus-suv.jpg" alt="A woman hugging two dogs at the back of an SUV" width="1024" height="768" loading="lazy"><div class="fs-body"><h2 class="display">Join our team</h2><p>We bring you clients, and you work as an independent contractor.</p><h3>Pros</h3><ul class="pros"><li>Porchlight finds and brings you the clients</li><li>Booking, payment and visit reports are handled for you</li><li>You keep 100% of your tips</li><li>Listed prices give you a starting point</li></ul><h3>Cons</h3><ul class="cons"><li>You keep 88% of each booking, so Porchlight takes 12%</li><li>Clients pay Porchlight, and you are paid for completed visits</li><li>References and a conversation come first</li><li>Bookings made through Porchlight stay with Porchlight</li></ul><a class="btn btn-navy" href="/become-a-pet-sitter">Apply to join</a></div></section>
+<section class="fs-card"><img src="/assets/img/pack/eden-oskar-deck.jpg" alt="Two dogs on a backyard deck" width="1024" height="768" loading="lazy"><div class="fs-body"><h2 class="display">Run your own page</h2><p>Your business and your name, at porchlightpetcare.com/your-name.</p><h3>Pros</h3><ul class="pros"><li>No charge for the page</li><li>Lower fee: 10% per booking, and you choose who pays it</li><li>You set your services, prices and hours</li><li>Schedule, client notes and a pet owner page are included</li><li>Optional Insured, Bonded and Background checked badges</li></ul><h3>Cons</h3><ul class="cons"><li>Expect to find most clients yourself</li><li>You are responsible for the care, insurance and taxes</li><li>Card processing fees come out of your side</li><li>The background check for a badge costs a fee</li></ul><a class="btn btn-navy" href="/my-site">Get your own page</a></div></section>
 </div>
+<h2 class="display" style="margin-top:52px">What you get on a $30 visit</h2>
+<table class="fs-table"><thead><tr><th scope="col">Option</th><th scope="col">Client pays</th><th scope="col">You get</th></tr></thead><tbody><tr><th scope="row">Team</th><td>$30.00</td><td>$26.40</td></tr><tr><th scope="row">Own page, client pays the fee</th><td>$33.00</td><td>$30.00*</td></tr><tr><th scope="row">Own page, fee split</th><td>$31.50</td><td>$28.50*</td></tr><tr><th scope="row">Own page, you pay the fee</th><td>$30.00</td><td>$27.00*</td></tr></tbody></table>
+<p style="margin-top:10px;font-size:15px;color:#4A5670">*Before card processing fees. Tips are not included.</p>
+<div class="fs-strip"><img src="/assets/img/pack/cat-silver-longhair.jpg" alt="A long-haired silver cat sitting on a doormat" width="768" height="1024" loading="lazy"><img src="/assets/img/pack/oskar-portrait.jpg" alt="A brown long-haired dachshund looking at the camera" width="768" height="1024" loading="lazy"><img src="/assets/img/pack/maizy-window.jpg" alt="A small dog on a window perch" width="768" height="1024" loading="lazy"><img src="/assets/img/pack/cat-kitten-eating.jpg" alt="A gray kitten eating from a dish" width="768" height="1024" loading="lazy"><img src="/assets/img/pack/eden-puppy.jpg" alt="A tan puppy walking through grass" width="768" height="1024" loading="lazy"></div>
 </div>
 </main>
 <footer class="site-footer"><div class="wrap">
 <div class="foot-cols">
 <div style="max-width:340px"><p class="display" style="font-size:24px;color:#fff">Porchlight Pet &amp; Home Care</p><p style="margin-top:8px">Dog walking, pet sitting and home care from local sitters.</p></div>
 <div><h4>Services</h4><a href="/services/overnight-pet-sitting">Overnight stays</a><a href="/services/dog-walking">Dog walking</a><a href="/services/drop-in-visits">Drop-in visits</a><a href="/services/cat-sitting">Cat sitting</a><a href="/services/exotic-pet-sitting">Birds, reptiles and fish</a><a href="/services/home-check-ins">Home check-ins</a><a href="/services/pet-taxi">Pet taxi</a><a href="/services/flight-companion">Flight companion</a><a href="/services/pet-transport">Pet transport</a><a href="/services/pet-wedding-attendant">Wedding & event attendant</a></div>
-<div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Blog</a><a href="/become-a-pet-sitter">Become a sitter</a><a href="/intake">New client form</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
+<div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Blog</a><a href="/become-a-pet-sitter">Become a sitter</a><a href="/intake">New client form</a><a href="/my-pets">Client login</a><a href="/legal">Terms &amp; policies</a></div>
 <div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a></div>
 </div>
-<div class="foot-base"><p>© 2026 Porchlight Pet &amp; Home Care.</p><p>Photos from <a href="https://unsplash.com/?utm_source=porchlight&amp;utm_medium=referral">Unsplash</a></p></div>
+<div class="foot-base"><p>© 2026 Porchlight Pet &amp; Home Care.</p></div>
 </div></footer>
-<script>
-/* Keep prices in sync with the booking system. */
-fetch('https://vnwifihyyivxjsdvxlsv.supabase.co/rest/v1/porchlight_services?select=id,price_cents', { headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZud2lmaWh5eWl2eGpzZHZ4bHN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2MjcxNDcsImV4cCI6MjExMDIwMzE0N30.niE-ejnfYbPk6GqyH2ZlNtXtiBlrZxvSi-mcLmW9Lck' } })
-  .then(function (r) { return r.ok ? r.json() : []; })
-  .then(function (rows) { rows.forEach(function (s) { document.querySelectorAll('[data-price="' + s.id + '"]').forEach(function (n) { n.textContent = '$' + Math.round(s.price_cents / 100); }); }); })
-  .catch(function () {});
-</script>
 </body>
 </html>

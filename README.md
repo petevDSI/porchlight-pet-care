@@ -145,3 +145,14 @@ The privacy policy needs a line about walk GPS before signups open.
 
 Sitter service areas: ZIP codes chosen on a map in `/my-site` (boundaries from the U.S. Census TIGERweb ZCTA layer, free,
 no key) or typed in. Apply `20261231_sitter_site_service_areas.sql`.
+
+## Visit reports
+
+To go live, in order:
+
+1. Run `supabase/migrations/20270108_visit_reports.sql`, then `20270109_visit_report_photos.sql`.
+2. Redeploy the `porchlight-sites` edge function (verify_jwt off).
+3. Merge to main.
+4. Send a test report and confirm the email arrives (needs the `RESEND_API_KEY` secret).
+
+Report photos are kept until deleted; there is no automatic purge yet.

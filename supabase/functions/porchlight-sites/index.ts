@@ -235,6 +235,16 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     if (body.action === "flush") return json(await flush(db));
+    // Visit report for whoever holds the private visit link. No payment keys needed.
+    if (body.action === "report") {
+      const r = await load(db, "pay_token", String(body.token));
+      if (!r) return json({ error: "We could not find that visit." }, 404);
+      const { data: rep, error } = await db.from("porchlight_site_reports").select("note,photo_paths,sent_at").eq("request_id", r.id).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!rep?.sent_at) return json({ report: null });
+      const signed = rep.photo_paths.length ? (await db.storage.from("porchlight-site-visits").createSignedUrls(rep.photo_paths, 3600)).data ?? [] : [];
+      return json({ report: { note: rep.note, sent_at: rep.sent_at, photos: signed.map((x) => x.signedUrl).filter(Boolean) } });
+    }
     if (!keyAllowed(KEY, Deno.env.get("STRIPE_SITES_LIVE"))) return json({ error: "Card payments are not open yet." }, 503);
     if (body.action === "charge_due") { const paid = await chargeDue(db); await flush(db).catch((e) => console.error(e.message)); return json({ paid }); }
 

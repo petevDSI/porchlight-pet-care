@@ -16,7 +16,7 @@
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
   // GPS: runs only while this page is open with the screen on.
-  var watch = null, lock = null, lastSent = 0, walkId = null;
+  var watch = null, lock = null, lastSent = 0, walkId = null, siteId = null;
   function stopWatch() {
     if (watch != null) navigator.geolocation.clearWatch(watch);
     if (lock) lock.release().catch(function () {});
@@ -367,6 +367,67 @@
   }
 
   var openClient = null;
+  // A note and photos for one visit. "Send" emails the client their private link the first time.
+  function reportBox(v) {
+    var box = h('div', { class: 'stack' }), BUCKET = 'porchlight-site-visits';
+    if (Date.now() < new Date(v.start_at) - 2 * 3600e3) return add(box, h('p', { class: 'small muted', text: 'You can add a visit report from 2 hours before the visit.' }));
+    var open = button('Visit report and photos', function () {
+      open.disabled = true;
+      rpc('porchlight_site_report_get', { p_request: v.id }).then(draw).catch(function (e) { open.disabled = false; fail(e); });
+    }, 'sm');
+    function draw(r) {
+      var paths = (r.photo_paths || []).slice(), sent = r.sent_at, urls = {};
+      var note = h('textarea', { rows: 4, maxlength: 3000, 'aria-label': 'Note for your client', placeholder: 'How did it go? Meals, walk, meds, mood…' });
+      note.value = r.note || '';
+      var grid = h('div', { class: 'photos' }), state = h('p', { class: 'small muted' });
+      var file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+      var add1 = button('Add photos', function () { file.click(); }, 'sm ghost');
+      var send = button('Send to client', function () { save(true); }, 'sm');
+      var keep = button('Save', function () { save(false); }, 'sm ghost');
+      function label() {
+        state.textContent = sent ? 'Sent ' + P.fmtDay(sent) + '. Saved changes show on your client’s visit page.' : 'Your client sees nothing until you send it.';
+        send.hidden = !!sent;
+      }
+      function show() {
+        P.clear(grid);
+        paths.forEach(function (p) {
+          if (!urls[p]) return;
+          grid.appendChild(add(h('div'), h('img', { src: urls[p], alt: 'Visit photo' }), button('Remove', function () {
+            paths = paths.filter(function (q) { return q !== p; }); show(); save(false).then(function (ok) { if (ok) sb.storage.from(BUCKET).remove([p]); });
+          }, 'sm ghost')));
+        });
+      }
+      function save(sending) {
+        send.disabled = keep.disabled = true;
+        return rpc('porchlight_site_report_save', { p: { request_id: v.id, note: note.value, photo_paths: paths, send: sending } }).then(function (x) {
+          sent = x.sent_at; label(); send.disabled = keep.disabled = false;
+          if (sending) { flush(); P.toast('Report sent to your client'); } else P.toast('Saved');
+          return true;
+        }).catch(function (e) { send.disabled = keep.disabled = false; fail(e); return false; });
+      }
+      file.addEventListener('change', function () {
+        var files = Array.prototype.slice.call(file.files || []).slice(0, 12 - paths.length);
+        if (!files.length) return P.toast('A report can hold up to 12 photos.');
+        add1.disabled = true; add1.textContent = 'Uploading ' + files.length + '…';
+        Promise.all(files.map(function (f) {
+          var path = siteId + '/' + v.id + '/' + P.uid() + '.jpg';
+          return P.shrinkImage(f).then(function (blob) {
+            return sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type || 'image/jpeg' }).then(function (x) {
+              if (x.error) throw x.error;
+              urls[path] = URL.createObjectURL(blob); paths.push(path);
+            });
+          });
+        })).catch(fail).then(function () {
+          add1.disabled = false; add1.textContent = 'Add photos'; file.value = ''; show(); return save(false);
+        });
+      });
+      P.signedUrls(paths, BUCKET).then(function (m) { Object.assign(urls, m); show(); });
+      label(); P.clear(box);
+      add(box, h('h3', { text: 'Visit report' }), note, grid, add(h('div', { class: 'row' }), add1, keep, send, file), state);
+    }
+    return add(box, open);
+  }
+
   function schedulePanel() {
     var box = panel('Today and coming up'), body = h('div', { class: 'stack' }, h('p', { class: 'muted', text: 'Loading…' }));
     add(box, body);
@@ -386,7 +447,7 @@
         h('summary', { text: when + ' · ' + v.client_name + ' · ' + v.service_name + (v.pets.length ? ' · ' + v.pets.map(function (p) { return p.name; }).join(', ') : '') }),
         add(h('p'), h('a', { href: 'https://maps.google.com/?q=' + encodeURIComponent(v.address || ''), target: '_blank', rel: 'noopener', text: v.address || 'No address' })),
         v.phone ? add(h('p'), h('a', { href: 'tel:' + String(v.phone).replace(/[^0-9+]/g, ''), text: v.phone })) : null,
-        codes, line('House instructions', v.house_notes), line('This visit', v.request_notes), line('Your private notes', v.private_notes));
+        reportBox(v), codes, line('House instructions', v.house_notes), line('This visit', v.request_notes), line('Your private notes', v.private_notes));
       v.pets.forEach(function (p) {
         add(el, h('h3', { text: p.name + (p.species ? ' (' + p.species + ')' : '') }), line('Feeding', p.feeding), line('Medications', p.medications), line('Vet', p.vet), line('Notes', p.notes));
       });
@@ -524,6 +585,7 @@
         P.clear(app);
         if (!d.site && !d.can_create) return app.appendChild(add(panel('Coming soon'), h('p', { text: 'New sitter pages are not open yet. Email hello@porchlightpetcare.com to be told when they are.' })));
         if (!d.site) return app.appendChild(siteForm(d));
+        siteId = d.site.id;
         add(app, schedulePanel(), requests(d), clientsPanel(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), feeChoice(d), payments(d), badges(d.site));
         if (d.open_walk) startWatch(d.open_walk.id);
       }).catch(function (e) { P.clear(app).appendChild(say(P.errMsg(e), true)); });

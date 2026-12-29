@@ -10,15 +10,33 @@ const path = require("path");
 const SRC = __dirname;
 const REPO = path.resolve(SRC, "..", "..");
 const SITE = "https://porchlightpetcare.com";
-const OUT = path.join(REPO, "blog");
-
-const cfg = {
+// Two blogs share this builder: node tools/blog/build-blog.js builds both.
+const BLOGS = [
+  {
+    src: "articles", base: "/blog",
   blogTitle: "The Porchlight Journal",
   blogTagline: "Practical pet sitting, dog walking and pet care advice from Porchlight Pet & Home Care.",
-  author: "Porchlight Pet & Home Care",
-  serviceArea: "the neighborhoods our sitters list",
-};
+    eyebrow: "The Porchlight Journal",
+    h1: "Pet care advice for homeowners and pet owners",
+    lede: "Vet basics, vaccines, walking, and how to get your pet and your home ready for a sitter.",
+    disclaimer: "This article is general information for pet owners and is not a substitute for advice from your veterinarian.",
+    footNote: "Articles are general information, not veterinary advice.",
+    serviceArea: "the neighborhoods our sitters list",
+  },
+  {
+    src: "sitter-articles", base: "/for-sitters/blog", sitters: true,
+    blogTitle: "The Sitter's Porch",
+    blogTagline: "Starting, pricing and growing a pet sitting or dog walking business.",
+    eyebrow: "For pet sitters and dog walkers",
+    h1: "Run a better pet sitting business",
+    lede: "Practical help with rates, clients, insurance, paperwork, taxes and looking after yourself.",
+    disclaimer: "This article is general business information, not legal, tax or insurance advice. Rules differ by state.",
+    footNote: "Articles are general information, not legal, tax or insurance advice.",
+  },
+];
+let cfg, OUT; // set per blog
 
+const AUTHOR = "Porchlight Pet & Home Care";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const fmtDate = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -61,7 +79,8 @@ function markdown(src) {
 // ---------- load ----------
 const CAT = {
   "Getting Started": "🏡", "Health & Vet": "🩺", "Walking & Exercise": "🦮", "Safety": "🛟",
-  "Travel Prep": "🧳", "Cats & Small Pets": "🐈", "Seasonal": "🍂",
+  "Travel Prep": "🧳", "Cats & Small Pets": "🐈", "Seasonal": "🍂", "Special Events": "💐",
+  "Pricing & Money": "💵", "Finding Clients": "📣", "Business Basics": "📋", "Wellbeing & Growth": "🌱",
 };
 
 // ---------- images ----------
@@ -93,7 +112,26 @@ const IMG = {
   "shy-cat-and-sitters": { ...L("akita-cat", "50% 50%"), alt: "A dog and a cat meeting nose to nose on a porch" },
   "cat-with-medical-needs-sitter": { ...L("cat-silver-longhair", "50% 45%"), alt: "A silver long-haired cat sitting upright" },
   "holiday-pet-sitting-planning": { ...L("maizy-car", "50% 65%"), alt: "A dog riding in the front seat of a car" },
+  "how-much-does-a-pet-sitter-cost": { ...L("couch-pile", "50% 35%"), alt: "Dogs and cats snuggled together on a couch at home" },
+  "find-a-pet-sitter-near-you": { ...L("akita-cat", "50% 50%"), alt: "A dog and a cat meeting nose to nose on a porch" },
+  "rover-vs-wag-vs-independent-sitter": { ...L("pack-hilltop", "50% 60%"), alt: "Three dogs resting in a grassy field" },
+  "overnight-pet-sitting-guide": { ...L("maizy-bedtime", "50% 45%"), alt: "A small dog tucked into pillows at bedtime" },
+  "what-is-a-pet-taxi": { ...L("maizy-car", "50% 65%"), alt: "A dog riding in the front seat of a car" },
+  "dog-in-wedding-attendant": { ...L("eden-puppy", "50% 68%"), alt: "A happy puppy running across the grass" },
 };
+Object.assign(IMG, {
+  "start-a-pet-sitting-business": { ...L("pack-hilltop", "50% 60%"), alt: "Three dogs resting in a grassy field" },
+  "how-to-set-pet-sitting-rates": { ...L("couch-pile", "50% 35%"), alt: "Dogs and cats on a couch" },
+  "get-your-first-pet-sitting-clients": { ...L("akita-cat", "50% 50%"), alt: "A dog and a cat meeting on a porch" },
+  "pet-sitting-insurance-and-bonding": { ...L("maizy-window", "50% 55%"), alt: "A small dog watching from a window bed" },
+  "pet-sitting-contract-and-client-intake": { src: U("1761322572550-967ea8c0bfd9"), alt: "An open notebook and pen on a desk" },
+  "social-media-for-pet-sitters": { ...L("eden-puppy", "50% 68%"), alt: "A puppy running across the grass" },
+  "email-marketing-for-pet-sitters": { ...L("cat-kitten-eating", "50% 40%"), alt: "A kitten eating from a dish" },
+  "six-figure-pet-sitting-math": { ...L("cat-silver-longhair", "50% 45%"), alt: "A silver long-haired cat" },
+  "pet-sitter-taxes-and-mileage": { ...L("maizy-car", "50% 65%"), alt: "A dog riding in the front seat of a car" },
+  "pet-sitter-burnout": { ...L("maizy-bedtime", "50% 45%"), alt: "A small dog tucked into pillows" },
+  "hiring-your-first-pet-sitter": { ...L("cat-kitten-dish", "50% 45%"), alt: "A gray kitten at a dish" },
+});
 const imgTag = (p, hero) => {
   const i = IMG[p.slug];
   if (!i) return "";
@@ -106,19 +144,22 @@ const SERVICE_LINKS = {
   "Walking & Exercise": [["Dog walking", "/services/dog-walking"], ["Drop-in visits", "/services/drop-in-visits"], ["Pet taxi", "/services/pet-taxi"]],
 };
 
-const posts = fs.readdirSync(path.join(SRC, "articles")).filter((f) => f.endsWith(".md")).sort().map((f) => {
-  const { meta, body } = parseFrontMatter(fs.readFileSync(path.join(SRC, "articles", f), "utf8"), f);
+let posts;
+function load() {
+posts = fs.readdirSync(path.join(SRC, cfg.src)).filter((f) => f.endsWith(".md")).sort().map((f) => {
+  const { meta, body } = parseFrontMatter(fs.readFileSync(path.join(SRC, cfg.src, f), "utf8"), f);
   const words = body.split(/\s+/).length;
   const refs = (meta.refs || "").split(";").map((r) => r.trim()).filter(Boolean).map((r) => {
     const [name, url] = r.split("|").map((x) => x.trim());
     return { name, url };
   });
   return { ...meta, slug: meta.slug || slugify(meta.title), html: markdown(body), minutes: Math.max(2, Math.round(words / 220)), refs, icon: CAT[meta.category] || "🐾" };
-}).sort((a, b) => (a.date < b.date ? 1 : -1));
+}).sort((a, b) => b.date.localeCompare(a.date)); // same date: file order, so the first file leads
 
 const seen = new Set();
 posts.forEach((p) => { if (seen.has(p.slug)) throw new Error("duplicate slug " + p.slug); seen.add(p.slug); });
-const urlOf = (p) => `/blog/${p.slug}`;
+}
+const urlOf = (p) => `${cfg.base}/${p.slug}`;
 
 // ---------- shared chrome (mirrors the main site header/footer) ----------
 const LOGO = `<svg aria-hidden="true" width="38" height="44" viewBox="0 0 38 44" fill="none"><path d="M19 2v5" stroke="#14233B" stroke-width="2.5" stroke-linecap="round"/><path d="M6 16 19 7l13 9z" fill="#14233B"/><rect x="9" y="16" width="20" height="21" rx="3" fill="#F2B33D" stroke="#14233B" stroke-width="2.5"/><path d="M19 22c2.6 2.6 3.6 4.6 3.6 6.4a3.6 3.6 0 0 1-7.2 0c0-1.8 1-3.8 3.6-6.4z" fill="#FFFFFF"/><path d="M13 41h12" stroke="#14233B" stroke-width="2.5" stroke-linecap="round"/></svg>`;
@@ -136,7 +177,7 @@ const head = ({ title, desc, path: p, extra = "" }) => `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${SITE}${p}">
-<link rel="alternate" type="application/rss+xml" title="${esc(cfg.blogTitle)}" href="/blog/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="${esc(cfg.blogTitle)}" href="${cfg.base}/feed.xml">
 ${FAVICON}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,10 +194,11 @@ ${LOGO}
 <nav class="nav" aria-label="Main">
 <a href="/services">Services</a>
 <a href="/about">About</a>
-<a href="/blog" aria-current="page">Blog</a>
+<a href="${cfg.base}" aria-current="page">${cfg.sitters ? "Sitter blog" : "Blog"}</a>
 <a href="/testimonials">Reviews</a>
-<a href="/portal">Client login</a>
-<a class="btn btn-navy" href="/#booking">Book a visit</a>
+${cfg.sitters ? `<a href="/for-sitters">For sitters</a>
+<a class="btn btn-navy" href="/my-site">Get your own page</a>` : `<a href="/portal">Client login</a>
+<a class="btn btn-navy" href="/#booking">Book a visit</a>`}
 </nav>
 </div></header>`;
 
@@ -167,11 +209,11 @@ const footer = () => `<footer class="site-footer">
 <p class="display" style="font-size:24px;color:#fff">Porchlight Pet &amp; Home Care</p>
 <p style="margin-top:8px">Dog walking, pet sitting and home care from local sitters.</p>
 </div>
-<div><h4>Porchlight</h4><a href="/about">About Kraig</a><a href="/blog">Blog</a><a href="/testimonials">Reviews</a><a href="/intake">New client form</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
+<div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Pet owner blog</a><a href="/for-sitters/blog">Sitter blog</a><a href="/testimonials">Reviews</a><a href="/intake">New client form</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
 <div><h4>Services</h4><a href="/services/overnight-pet-sitting">Overnight stays</a><a href="/services/dog-walking">Dog walking</a><a href="/services/drop-in-visits">Drop-in visits</a><a href="/services/cat-sitting">Cat sitting</a><a href="/services/exotic-pet-sitting">Birds, reptiles and fish</a><a href="/services/home-check-ins">Home check-ins</a><a href="/services/pet-taxi">Pet taxi</a></div>
 <div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a></div>
 </div>
-<div class="foot-base"><p>© ${new Date().getFullYear()} Porchlight Pet &amp; Home Care.</p><p>Articles are general information, not veterinary advice. <a href="/blog/feed.xml">RSS</a></p></div>
+<div class="foot-base"><p>© ${new Date().getFullYear()} Porchlight Pet &amp; Home Care.</p><p>${cfg.footNote} <a href="${cfg.base}/feed.xml">RSS</a></p></div>
 </div>
 </footer>`;
 
@@ -191,15 +233,15 @@ const write = (p, c) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs
 function indexPage() {
   const [feat, ...rest] = posts;
   const cats = [...new Set(posts.map((p) => p.category))];
-  const ld = { "@context": "https://schema.org", "@type": "Blog", name: cfg.blogTitle, url: SITE + "/blog", description: cfg.blogTagline, publisher: { "@type": "LocalBusiness", "@id": SITE + "/#business", name: "Porchlight Pet & Home Care" } };
-  write(path.join(OUT, "index.html"), `${head({ title: `${cfg.blogTitle} | Porchlight Pet & Home Care`, desc: cfg.blogTagline, path: "/blog", extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>` })}
+  const ld = { "@context": "https://schema.org", "@type": "Blog", name: cfg.blogTitle, url: SITE + cfg.base, description: cfg.blogTagline, publisher: { "@type": "LocalBusiness", "@id": SITE + "/#business", name: "Porchlight Pet & Home Care" } };
+  write(path.join(OUT, "index.html"), `${head({ title: `${cfg.blogTitle} | Porchlight Pet & Home Care`, desc: cfg.blogTagline, path: cfg.base, extra: `<script type="application/ld+json">${JSON.stringify(ld)}</script>` })}
 <body>
 ${header()}
 <main id="top">
 <section class="blog-hero"><div class="wrap">
-<p class="eyebrow">The Porchlight Journal</p>
-<h1 class="display">Pet care advice for homeowners and pet owners</h1>
-<p class="lede">Vet basics, vaccines, walking, and how to get your pet and your home ready for a sitter.</p>
+<p class="eyebrow">${cfg.eyebrow}</p>
+<h1 class="display">${cfg.h1}</h1>
+<p class="lede">${cfg.lede}</p>
 </div></section>
 <section class="blog-body"><div class="wrap">
 <article class="feature">
@@ -237,6 +279,12 @@ empty.hidden=n>0;
 `);
 }
 
+const SITTER_CTA = `<aside class="cta">
+<h2 class="display">Want your own booking page?</h2>
+<p>Porchlight gives sitters a free page under their own business name, with a 10% fee per booking that you choose who pays. Card processing fees come out of your side. Compare it with joining our team.</p>
+<p><a class="btn btn-amber" href="/for-sitters">See sitter options</a></p>
+</aside>`;
+
 function articlePage(p, i) {
   const related = [...posts.filter((x) => x.slug !== p.slug && x.category === p.category), ...posts.filter((x) => x.slug !== p.slug && x.category !== p.category)].slice(0, 3);
   const older = posts[i + 1], newer = posts[i - 1];
@@ -244,7 +292,7 @@ function articlePage(p, i) {
   const ld = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt,
     datePublished: p.date, dateModified: p.date, articleSection: p.category,
-    author: { "@type": "Organization", name: cfg.author }, mainEntityOfPage: SITE + urlOf(p),
+    author: { "@type": "Organization", name: AUTHOR }, mainEntityOfPage: SITE + urlOf(p),
     publisher: { "@type": "LocalBusiness", "@id": SITE + "/#business", name: "Porchlight Pet & Home Care" },
   };
   write(path.join(OUT, p.slug + ".html"), `${head({ title: `${p.title} | Porchlight Pet & Home Care`, desc: p.excerpt, path: urlOf(p), extra: `<meta property="article:published_time" content="${p.date}">\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` })}
@@ -252,26 +300,26 @@ function articlePage(p, i) {
 ${header()}
 <main id="top">
 <div class="wrap narrow">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a> &rsaquo; ${esc(p.category)}</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${cfg.base}">${cfg.sitters ? "Sitter blog" : "Blog"}</a> &rsaquo; ${esc(p.category)}</nav>
 <article class="post">
 <header>
 <p class="meta"><span class="tag">${p.icon} ${esc(p.category)}</span></p>
 <h1 class="display">${esc(p.title)}</h1>
-<p class="byline">By ${esc(cfg.author)} &middot; <time datetime="${p.date}">${fmtDate(p.date)}</time> &middot; ${p.minutes} min read</p>
+<p class="byline">By ${esc(AUTHOR)} &middot; <time datetime="${p.date}">${fmtDate(p.date)}</time> &middot; ${p.minutes} min read</p>
 </header>
 ${imgTag(p, true) ? `<figure class="hero">${imgTag(p, true)}</figure>` : ""}
 <div class="prose">
 ${p.html}
 </div>
 ${p.refs.length ? `<section class="refs"><h2>Further reading</h2><ul>${p.refs.map((r) => `<li><a href="${r.url}" rel="noopener">${esc(r.name)}</a></li>`).join("")}</ul></section>` : ""}
-<p class="disclaimer">This article is general information for pet owners and is not a substitute for advice from your veterinarian.</p>
+<p class="disclaimer">${cfg.disclaimer}</p>
 </article>
-<aside class="cta">
+${cfg.sitters ? SITTER_CTA : `<aside class="cta">
 <h2 class="display">Need a hand with your pet?</h2>
 <p>Porchlight offers pet sitting, dog walking and home check-ins in ${esc(cfg.serviceArea)}. Start with a free meet &amp; greet so your pet and your sitter can get acquainted before you leave.</p>
 <p class="cta-links">${svc.map(([t, h]) => `<a href="${h}">${esc(t)}</a>`).join("")}</p>
 <p><a class="btn btn-amber" href="/#booking">Book a visit</a></p>
-</aside>
+</aside>`}
 <nav class="pager" aria-label="More articles">
 ${older ? `<a href="${urlOf(older)}"><span>&larr; Older</span>${esc(older.title)}</a>` : "<span></span>"}
 ${newer ? `<a class="r" href="${urlOf(newer)}"><span>Newer &rarr;</span>${esc(newer.title)}</a>` : "<span></span>"}
@@ -286,24 +334,29 @@ ${footer()}
 
 function feed() {
   const items = posts.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}${urlOf(p)}</link><guid>${SITE}${urlOf(p)}</guid><pubDate>${new Date(p.date + "T12:00:00Z").toUTCString()}</pubDate><category>${esc(p.category)}</category><description>${esc(p.excerpt)}</description></item>`).join("\n");
-  write(path.join(OUT, "feed.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(cfg.blogTitle)}</title><link>${SITE}/blog</link><description>${esc(cfg.blogTagline)}</description><language>en-us</language>\n${items}\n</channel></rss>\n`);
+  write(path.join(OUT, "feed.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(cfg.blogTitle)}</title><link>${SITE}${cfg.base}</link><description>${esc(cfg.blogTagline)}</description><language>en-us</language>\n${items}\n</channel></rss>\n`);
 }
 
 // Keeps blog URLs in the main sitemap (replaces any previously generated blog entries)
-function sitemap() {
+function sitemap(entries) {
   const f = path.join(REPO, "sitemap.xml");
-  let xml = fs.readFileSync(f, "utf8").replace(/\s*<url><loc>https:\/\/porchlightpetcare\.com\/blog[^<]*<\/loc>(?:<lastmod>[^<]*<\/lastmod>)?<\/url>/g, "");
-  const entries = [{ loc: "/blog", date: posts[0].date }, ...posts.map((p) => ({ loc: urlOf(p), date: p.date }))]
-    .map((u) => `\n  <url><loc>${SITE}${u.loc}</loc><lastmod>${u.date}</lastmod></url>`).join("");
-  xml = xml.replace("</urlset>", entries.replace(/^\n/, "\n") + "\n</urlset>").replace(/\n{2,}<\/urlset>/, "\n</urlset>");
-  fs.writeFileSync(f, xml);
+  const xml = fs.readFileSync(f, "utf8").replace(/\s*<url><loc>https:\/\/porchlightpetcare\.com\/(?:for-sitters\/)?blog[^<]*<\/loc>(?:<lastmod>[^<]*<\/lastmod>)?<\/url>/g, "");
+  const rows = entries.map((u) => `\n  <url><loc>${SITE}${u.loc}</loc><lastmod>${u.date}</lastmod></url>`).join("");
+  fs.writeFileSync(f, xml.replace(/\s*<\/urlset>/, rows + "\n</urlset>"));
 }
 
 // ---------- run ----------
-fs.rmSync(OUT, { recursive: true, force: true });
-indexPage();
-posts.forEach(articlePage);
-feed();
-sitemap();
+const entries = [];
+for (const b of BLOGS) {
+  cfg = b;
+  OUT = path.join(REPO, ...cfg.base.split("/").filter(Boolean));
+  load();
+  fs.rmSync(OUT, { recursive: true, force: true });
+  indexPage();
+  posts.forEach(articlePage);
+  feed();
+  entries.push({ loc: cfg.base, date: posts[0].date }, ...posts.map((p) => ({ loc: urlOf(p), date: p.date })));
+  console.log(`Built ${posts.length} articles -> ${cfg.base.slice(1)}/`);
+}
+sitemap(entries);
 fs.copyFileSync(path.join(SRC, "blog.css"), path.join(REPO, "assets", "blog.css"));
-console.log(`Built ${posts.length} articles -> blog/ (${posts[posts.length - 1].date} to ${posts[0].date})`);

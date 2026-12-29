@@ -31,7 +31,7 @@
    ===================================================================== */
 
 window.PORCHLIGHT_REVIEWS_CONFIG = {
-  hideSamples: false
+  hideSamples: true
 };
 
 window.PORCHLIGHT_REVIEWS = [

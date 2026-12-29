@@ -58,3 +58,5 @@ body.sitter{background:#fff;color:#1C2230}
   .sitter .brand img{height:40px;max-width:90px}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+.foot .seo{margin:0 auto 8px;max-width:640px}

@@ -1243,5 +1243,5 @@ const kept = (prevSitemap.match(/^\s*<url>.*<\/url>\s*$/gm) || []).map(l => l.re
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   pages.map(p => `  <url><loc>${SITE}${p || '/'}</loc></url>`).concat(kept).join('\n') + '\n</urlset>\n');
-fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nDisallow: /portal\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nDisallow: /portal\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/sitemap-sitters.xml\n`);
 console.log('Built', SERVICES.length, 'service pages, the hub, sitemap.xml and robots.txt');

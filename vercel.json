@@ -34,8 +34,17 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap-sitters.xml",
+      "destination": "/api/sitemap-sitters"
+    },
+    {
       "source": "/:slug([a-z0-9][a-z0-9-]{2,39})",
-      "destination": "/site"
+      "destination": "/api/sitter-page?slug=:slug"
     }
-  ]
+  ],
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "{site.html,assets/app.js}"
+    }
+  }
 }

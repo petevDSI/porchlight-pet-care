@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porchlight Team Service Area | West of Charlotte, NC</title>
+<meta name="description" content="Where the Porchlight team books visits: Belmont, Mt. Holly, Cramerton, Lake Wylie and nearby towns west of Charlotte.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 44'%3E%3Cpath d='M6 16 19 7l13 9z' fill='%2314233B'/%3E%3Crect x='9' y='16' width='20' height='21' rx='3' fill='%23F2B33D' stroke='%2314233B' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://porchlightpetcare.com/service-area">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/testimonials.css">
+<style>
+:root{--navy:#14233B;--navy-2:#2B4470;--ink:#33405A;--muted:#4A5670;--line:#DDE2EA;--line-2:#C6CEDB;--mist:#F4F6F9;--soft:#D5DCE8;--amber:#F2B33D;--white:#FFFFFF;--error:#B42318}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Figtree',system-ui,sans-serif;color:var(--navy);background:var(--white);font-size:17px;line-height:1.55}
+img{max-width:100%;display:block}
+a{color:var(--navy)}a:hover{color:var(--navy-2)}
+h1,h2,h3{margin:0}
+p{margin:0}
+.display{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-0.015em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.section{padding:88px 0}
+.section-head{display:flex;flex-direction:column;gap:12px;max-width:660px;margin-bottom:36px}
+.section-head h2{font-size:clamp(32px,4vw,46px);line-height:1.08}
+.lede{font-size:18px;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 26px;border-radius:999px;font:inherit;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;border:none}
+.btn-amber{background:var(--amber);color:var(--navy)}.btn-amber:hover{background:#E9A62A;color:var(--navy)}
+.btn-navy{background:var(--navy);color:var(--white)}.btn-navy:hover{background:var(--navy-2);color:var(--white)}
+.btn-ghost{background:var(--white);color:var(--navy);border:1px solid var(--navy)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* Header */
+.site-header{border-bottom:1px solid var(--line);background:var(--white);position:sticky;top:0;z-index:20}
+.site-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 28px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy)}
+.brand-name{display:flex;flex-direction:column;line-height:1.1}
+.brand-name b{font-family:'Bricolage Grotesque',sans-serif;font-size:24px}
+.brand-name span{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;font-weight:600;font-size:16px}
+.nav a{text-decoration:none;padding:10px 0}
+.nav .btn{padding:10px 20px;min-height:44px;font-size:16px}
+@media (max-width:820px){.nav a:not(.btn){display:none}}
+
+/* Hero */
+.hero{background:var(--mist)}
+.hero .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:48px;padding-top:64px;padding-bottom:80px}
+.hero-copy{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.02}
+.hero .lede{font-size:20px;max-width:520px}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px}
+.ticks{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 24px;font-size:16px;font-weight:600;color:var(--ink)}
+.ticks li{display:flex;align-items:center;gap:8px}
+.hero-media{flex:1 1 400px;min-width:0;position:relative;display:flex;justify-content:center}
+.hero-media img{width:100%;max-width:520px;height:580px;object-fit:cover;object-position:42% 50%;border-radius:260px 260px 24px 24px}
+.report{position:absolute;left:0;bottom:28px;background:var(--white);border-radius:18px;padding:18px 20px;width:250px;box-shadow:0 18px 40px rgba(20,35,59,.18);display:flex;flex-direction:column;gap:8px}
+.report ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--ink)}
+@media (max-width:600px){.hero-media img{height:420px}.report{position:static;width:100%;margin-top:-60px}.hero-media{flex-direction:column;align-items:center}}
+
+/* Services */
+.feature{display:flex;flex-wrap:wrap;background:var(--navy);color:var(--white);border-radius:28px;overflow:hidden;margin-bottom:24px}
+.feature img{flex:1 1 420px;min-width:0;height:420px;object-fit:cover}
+.feature-body{flex:1 1 360px;min-width:0;padding:40px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+.feature-body h3{font-size:36px;line-height:1.1}
+.feature-body p.copy{color:var(--soft);font-size:18px}
+.pill{align-self:flex-start;background:var(--amber);color:var(--navy);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+.price{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:28px}
+.price small{font-family:'Figtree',sans-serif;font-weight:500;font-size:16px;opacity:.8}
+.feature .price-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
+.feature .btn{background:var(--white);color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--white)}
+.card img{width:100%;height:240px;object-fit:cover}
+.card-body{padding:26px;display:flex;flex-direction:column;gap:10px;flex-grow:1}
+.card-body h3{font-family:'Bricolage Grotesque',sans-serif;font-size:26px}
+.card-body p{color:var(--ink)}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:14px}
+.card-foot .price{font-size:24px}
+.card-foot a{font-weight:700;padding:10px 0;position:relative;z-index:1}
+.card{position:relative}
+.card-link{color:inherit;text-decoration:none}
+.card-link::after{content:"";position:absolute;inset:0}
+.card:hover .card-link{text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:3px}
+
+/* Booking */
+.booking{background:var(--navy);color:var(--white)}
+.booking .wrap{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start}
+.booking-intro{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:28px}
+.booking-intro .eyebrow{color:var(--amber)}
+.booking-intro .lede{color:var(--soft)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px}
+.steps li{display:flex;gap:18px}
+.step-num{flex:0 0 44px;height:44px;border-radius:50%;background:var(--amber);color:var(--navy);font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}
+.steps h3{font-size:20px}
+.steps p{color:var(--soft)}
+.book-card{flex:1 1 480px;min-width:0;background:var(--white);color:var(--navy);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:24px}
+@media (max-width:600px){.book-card{padding:22px}}
+.book-card h3{font-family:'Bricolage Grotesque',sans-serif;font-size:26px}
+.field-label{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:block}
+.choice-row{display:flex;flex-wrap:wrap;gap:10px}
+.choice{font:inherit;font-weight:600;font-size:16px;min-height:46px;padding:10px 18px;border-radius:999px;border:2px solid var(--line-2);background:var(--white);color:var(--navy);cursor:pointer}
+.choice[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--white);font-weight:700}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+select,input,textarea{font:inherit;font-size:16px;color:var(--navy);width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line-2);border-radius:14px;background:var(--white)}
+textarea{min-height:88px;resize:vertical}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.slot{font:inherit;font-weight:600;font-size:16px;min-height:48px;border-radius:14px;border:2px solid var(--line-2);background:var(--white);color:var(--navy);cursor:pointer}
+.slot[aria-pressed="true"]{background:var(--amber);border-color:var(--navy);font-weight:700}
+.slot:disabled{border-style:dashed;border-color:var(--line);background:var(--mist);color:#6B768C;text-decoration:line-through;cursor:not-allowed}
+.hint{font-size:14px;color:var(--muted);margin-top:10px}
+.slot-status{font-size:15px;color:var(--muted)}
+.slot.alt{border-style:dashed;border-color:var(--navy)}
+.slot small{display:block;font-weight:500;font-size:12px;line-height:1.2;color:inherit;opacity:.8}
+.sitter-bio{margin-top:6px}
+.choice .av{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;background:var(--mist)}
+.sitter-card{display:flex;gap:12px;align-items:center;margin-top:10px}
+.sitter-card img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--mist)}
+.summary{background:var(--mist);border-radius:16px;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.summary strong{font-size:18px}
+.addr-wrap{position:relative}
+.addr-list{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);list-style:none;margin:0;padding:6px;background:var(--white);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 12px 30px rgba(20,35,59,.14)}
+.addr-list li{padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;line-height:1.3}
+.addr-list li span{font-size:14px;color:var(--muted)}
+.addr-list li[aria-selected="true"],.addr-list li:hover{background:var(--mist)}
+.day-row{margin-top:12px}.day-row .choice{min-height:42px;padding:8px 14px;font-size:15px}
+.row-gap{margin-top:16px}
+.cart-list{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--line);border-radius:16px;max-height:340px;overflow:auto}
+.cart-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:16px}
+.cart-list li:last-child{border-bottom:none}
+.cart-list small{display:block;color:var(--muted);font-size:13px}
+.linkx{font:inherit;font-size:14px;font-weight:700;background:none;border:none;color:var(--navy);text-decoration:underline;cursor:pointer;padding:6px}
+.check{display:flex;align-items:center;gap:10px;font-weight:600}
+.check input{width:22px;min-height:22px;height:22px}
+.form-error{color:var(--error);font-weight:600}
+.success{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.success h3{font-size:28px}
+[hidden]{display:none!important}
+
+/* Why */
+.why .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:48px}
+.why img{flex:1 1 420px;min-width:0;height:480px;object-fit:cover;border-radius:24px 24px 24px 160px}
+.why-copy{flex:1 1 420px;min-width:0}
+.why ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.why li{display:flex;flex-direction:column;gap:4px;padding:18px 0;border-bottom:1px solid var(--line)}
+.why li:last-child{border-bottom:none}
+.why h3{font-size:20px}
+.why li p{color:var(--ink)}
+
+/* Pricing */
+.pricing{background:var(--mist)}
+.pricing .wrap{display:flex;flex-wrap:wrap;gap:40px}
+.pricing .section-head{flex:1 1 300px;margin-bottom:0}
+.price-list{flex:999 1 520px;min-width:0;background:var(--white);border-radius:24px;padding:8px 28px;margin:0}
+.price-list div{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.price-list div:last-child{border-bottom:none}
+.price-list dt{display:flex;flex-direction:column}
+.price-list dt b{font-size:19px}
+.price-list dt span{color:var(--muted);font-size:15px}
+.price-list dd{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px;white-space:nowrap}
+
+/* Area */
+.towns{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.towns li{border:1px solid var(--line-2);font-weight:600;padding:12px 20px;border-radius:999px}
+.save-banner{display:flex;align-items:center;gap:14px;background:var(--amber);color:var(--navy);border-radius:16px;padding:14px 20px;margin:20px 0;font-size:18px;line-height:1.35;box-shadow:0 2px 0 rgba(20,35,59,.15)}.save-banner b{font-family:'Bricolage Grotesque',sans-serif;font-size:22px}.save-banner .tag{flex:0 0 auto;background:var(--navy);color:var(--white);font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px}.save-banner small{display:block;font-size:14px;opacity:.85}
+@media(max-width:560px){.save-banner{flex-direction:column;align-items:flex-start;gap:8px}.save-banner b{font-size:20px}}
+.pay-box{margin:18px 0;padding:20px;border:2px solid var(--navy);border-radius:16px;background:#fff;text-align:left}
+.pay-box h4{margin:0 0 6px;font-size:20px}
+.pay-box .pay-total{font-size:32px;font-weight:700;margin:2px 0 10px}
+.pay-box ul{margin:0 0 14px;padding-left:18px;font-size:15px;color:var(--muted)}
+.pay-opt{border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;margin-top:10px}
+.pay-opt b{display:block}
+.pay-opt .btn{margin-top:8px}
+.towns li a{color:inherit;text-decoration:none}
+.towns li:has(a):hover{border-color:var(--navy)}
+.towns li.home{background:var(--navy);color:var(--white);border-color:var(--navy);display:flex;align-items:center;gap:10px}
+.towns li.home span{background:var(--amber);color:var(--navy);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+
+/* FAQ */
+.faq{background:var(--mist)}
+.faq .wrap{max-width:860px}
+.faq-list{display:flex;flex-direction:column;gap:12px}
+details{background:var(--white);border-radius:18px;padding:20px 24px}
+summary{cursor:pointer;font-weight:700;font-size:19px}
+details p{margin-top:12px;color:var(--ink)}
+
+/* Closing */
+.closing{background:var(--amber)}
+.closing .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding-top:64px;padding-bottom:64px}
+.closing h2{font-size:clamp(30px,4vw,44px);line-height:1.08}
+.closing .btn-ghost{border:none}
+
+/* Footer */
+.site-footer{background:var(--navy);color:var(--soft)}
+.site-footer .wrap{padding-top:52px;padding-bottom:36px;display:flex;flex-direction:column;gap:32px}
+.foot-cols{display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px}
+.foot-cols h4{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+.foot-cols a{color:var(--soft);text-decoration:none;display:block;padding:4px 0}
+.foot-cols a:hover{color:var(--white)}
+.foot-base{padding-top:22px;border-top:1px solid #33405A;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.foot-base a{color:var(--soft)}
+.paths{display:flex;flex-direction:column;gap:14px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0}
+.path label{font-weight:700;width:100%}
+.find-row{display:flex;gap:10px;width:100%;max-width:460px}
+.find-row input{flex:1;min-width:0}
+.near{display:flex;flex-direction:column;gap:10px;width:100%;max-width:460px;scroll-margin-top:100px}
+.near a.sitter{display:block;border:2px solid var(--line-2);border-radius:14px;padding:12px 14px;margin-top:8px;background:var(--white);color:var(--navy);text-decoration:none}
+.near a.sitter b{display:block}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="/" aria-label="Porchlight Pet and Home Care, home">
+<svg aria-hidden="true" width="38" height="44" viewBox="0 0 38 44" fill="none"><path d="M19 2v5" stroke="#14233B" stroke-width="2.5" stroke-linecap="round"/><path d="M6 16 19 7l13 9z" fill="#14233B"/><rect x="9" y="16" width="20" height="21" rx="3" fill="#F2B33D" stroke="#14233B" stroke-width="2.5"/><path d="M19 22c2.6 2.6 3.6 4.6 3.6 6.4a3.6 3.6 0 0 1-7.2 0c0-1.8 1-3.8 3.6-6.4z" fill="#FFFFFF"/><path d="M13 41h12" stroke="#14233B" stroke-width="2.5" stroke-linecap="round"/></svg>
+<span class="brand-name"><b>Porchlight</b><span>Pet &amp; Home Care</span></span>
+</a>
+<nav class="nav" aria-label="Main">
+<a href="/services">Services</a>
+<a href="/about">About</a>
+<a href="/blog">Blog</a>
+<a href="/#reviews">Reviews</a>
+<a href="/#booking">Booking</a>
+<a href="/#pricing">Pricing</a>
+<a href="/service-area">Service area</a>
+<a href="/#faq">FAQ</a>
+<a href="/for-sitters">For sitters</a>
+<a href="/portal">Client login</a>
+<a class="btn btn-navy" href="/#booking">Book a visit</a>
+</nav>
+</div>
+</header>
+
+<main id="top">
+
+<section class="section" id="area">
+<div class="wrap">
+<div class="section-head">
+<p class="eyebrow">Service area</p>
+<h2 class="display">West of the lake, close to home.</h2>
+<p class="lede">We serve the area west of the Catawba River and Lake Wylie, from Mt. Holly down to the Celanese Rd area of Rock Hill. Just outside that line? Tell us your situation and we'll tell you honestly whether we can reach you reliably.</p>
+<div class="cta-row"><a class="btn btn-navy" href="/quote?type=local">Request a quote</a></div>
+</div>
+<ul class="towns">
+<li class="home"><a href="/areas/belmont">Belmont</a> <span>Home base</span></li>
+<li><a href="/areas/mt-holly">Mt. Holly</a></li><li><a href="/areas/cramerton">Cramerton</a></li><li><a href="/areas/mcadenville">McAdenville</a></li><li><a href="/areas/lake-wylie">Lake Wylie</a></li><li><a href="/areas/east-gastonia">East Gastonia</a></li><li><a href="/areas/lowell">Lowell</a></li><li><a href="/areas/ranlo">Ranlo</a></li><li><a href="/areas/clover">Clover</a></li><li><a href="/areas/york">York</a></li><li><a href="/areas/india-hook">India Hook</a></li><li><a href="/areas/newport">Newport</a></li>
+</ul>
+<div id="area-map" role="img" aria-label="Map of the Porchlight service area, west of the Catawba River and Lake Wylie, from Mt. Holly south to the Celanese Rd area of Rock Hill" style="height:600px;max-height:75vh;margin-top:28px;border-radius:20px;overflow:hidden;background:#e9e5dc"></div>
+<p class="small" style="margin-top:8px;color:var(--muted)">The shaded area is where we work. Map data &copy; OpenStreetMap contributors.</p>
+</div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+<div class="wrap">
+<div class="foot-cols">
+<div style="max-width:340px">
+<p class="display" style="font-size:24px;color:#fff">Porchlight Pet &amp; Home Care</p>
+<p style="margin-top:8px">Dog walking, pet sitting and home care from local sitters.</p>
+</div>
+<div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Blog</a><a href="/testimonials">Reviews</a><a href="/intake">New client form</a><a href="/for-sitters">For sitters</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
+<div><h4>Services</h4><a href="/services/overnight-pet-sitting">Overnight stays</a><a href="/services/dog-walking">Dog walking</a><a href="/services/drop-in-visits">Drop-in visits</a><a href="/services/cat-sitting">Cat sitting</a><a href="/services/exotic-pet-sitting">Birds, reptiles and fish</a><a href="/services/home-check-ins">Home check-ins</a><a href="/services/pet-taxi">Pet taxi</a><a href="/services/flight-companion">Flight companion</a><a href="/services/pet-transport">Pet transport</a></div>
+<div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a></div>
+</div>
+<div class="foot-base"><p>© <span id="year">2026</span> Porchlight Pet &amp; Home Care.</p><p>Photos from <a href="https://unsplash.com/?utm_source=porchlight&amp;utm_medium=referral">Unsplash</a></p></div>
+</div>
+</footer>
+<script src="/assets/area-map.js"></script>
+</body>
+</html>

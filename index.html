@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Porchlight Pet &amp; Home Care | Dog Walking &amp; Pet Sitting in Belmont, NC</title>
-<meta name="description" content="Dog walking, pet sitting, overnight stays and home check-ins in Belmont, Mt. Holly, Cramerton and Lake Wylie, NC. Booked online.">
+<title>Porchlight Pet &amp; Home Care | Dog Walking &amp; Pet Sitting Near You</title>
+<meta name="description" content="Find a local pet sitter or dog walker. Pet sitting, dog walking, overnight stays and home check-ins, booked online.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 44'%3E%3Cpath d='M6 16 19 7l13 9z' fill='%2314233B'/%3E%3Crect x='9' y='16' width='20' height='21' rx='3' fill='%23F2B33D' stroke='%2314233B' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://porchlightpetcare.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -207,6 +207,9 @@ details p{margin-top:12px;color:var(--ink)}
 .path label{font-weight:700;width:100%}
 .find-row{display:flex;gap:10px;width:100%;max-width:460px}
 .find-row input{flex:1;min-width:0}
+.near{display:flex;flex-direction:column;gap:10px;width:100%;max-width:460px;scroll-margin-top:100px}
+.near a.sitter{display:block;border:2px solid var(--line-2);border-radius:14px;padding:12px 14px;margin-top:8px;background:var(--white);color:var(--navy);text-decoration:none}
+.near a.sitter b{display:block}
 </style>
 </head>
 <body>
@@ -224,7 +227,7 @@ details p{margin-top:12px;color:var(--ink)}
 <a href="#reviews">Reviews</a>
 <a href="#booking">Booking</a>
 <a href="#pricing">Pricing</a>
-<a href="#area">Service area</a>
+<a href="/service-area">Service area</a>
 <a href="#faq">FAQ</a>
 <a href="/for-sitters">For sitters</a>
 <a href="/portal">Client login</a>
@@ -238,11 +241,15 @@ details p{margin-top:12px;color:var(--ink)}
 <section class="hero">
 <div class="wrap">
 <div class="hero-copy">
-<p class="eyebrow">Belmont · Mt. Holly · Cramerton · Lake Wylie</p>
+<p class="eyebrow" id="near-label">Pet care in your home</p>
 <h1 class="display">Care we'd trust with our own pets.</h1>
 <p class="lede">Dog walking, pet sitting, overnight stays and home check-ins, done in your home. Your pets keep their couch, their beds and their routine.</p>
 <div class="paths">
-<div class="path"><a class="btn btn-amber" href="#booking">Find a sitter</a><span>See open times near you. More local sitters coming.</span></div>
+<div class="path"><a class="btn btn-amber" href="#near" id="find-sitter">Find a sitter</a><span>See who serves your area.</span></div>
+<div class="near" id="near">
+<form class="find-row" id="zip-form" novalidate><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="ZIP code" aria-label="Your ZIP code"><button class="btn btn-navy" type="submit">Search</button></form>
+<div id="near-list" role="status"></div>
+</div>
 <form class="path" id="find-page" novalidate>
 <label for="find-name">Already have a sitter? Enter their page name</label>
 <div class="find-row"><input id="find-name" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="janes-pet-sitting"><button class="btn btn-navy" type="submit">Go</button></div>
@@ -395,7 +402,8 @@ details p{margin-top:12px;color:var(--ink)}
 <div class="wrap">
 <div class="booking-intro">
 <div class="section-head" style="margin-bottom:0">
-<p class="eyebrow">How booking works</p>
+<p class="eyebrow">Book the Porchlight team</p>
+<p class="lede">Our own team books <a href="/service-area" style="color:inherit">west of Charlotte, NC</a>.</p>
 <h2 class="display">Only times we can actually keep.</h2>
 <p class="lede">The calendar knows where we already are that day and how long the drive to you takes. If a time shows as open, we can be at your door for it.</p>
 <p class="lede">Away for a week, or need a walk every weekday? Pick one or more times, choose how often, and send it all as one request.</p>
@@ -437,7 +445,7 @@ details p{margin-top:12px;color:var(--ink)}
 
 <div>
 <label class="field-label" for="where">Your street address</label>
-<input id="where" maxlength="300" placeholder="Start typing, like 123 Main St, Belmont">
+<input id="where" maxlength="300" placeholder="Start typing your street address">
 <p class="hint" id="where-msg">Optional, but it lets us check real drive times to your door. Or just pick your town below.</p>
 </div>
 
@@ -575,7 +583,7 @@ details p{margin-top:12px;color:var(--ink)}
 <li><h3>The same face at your door</h3><p>You meet your sitter before the first visit, and that's who shows up. No rotating roster of strangers, and every sitter is someone we'd trust with our own pets. <a href="/about">Read our story</a>.</p></li>
 <li><h3>Every size of dog</h3><p>Great Danes, shepherds and strong pullers are welcome. We'll talk through handling at the meet-and-greet.</p></li>
 <li><h3>Overnights in your own home</h3><p>No kennel, no car ride. Your pets sleep where they always sleep and your house isn't left empty.</p></li>
-<li><h3>Based in Belmont</h3><p>We live here, so we're minutes away, not coming in from across Charlotte.</p></li>
+<li><h3>Close to home</h3><p>Sitters serve the neighborhoods they list, so help is never coming from across the state.</p></li>
 </ul>
 </div>
 </div>
@@ -602,23 +610,6 @@ details p{margin-top:12px;color:var(--ink)}
 <div><dt><b>Holidays</b><span>Added per visit / per night</span></dt><dd>+$10 / +$20</dd></div>
 </dl>
 <p class="lede" style="margin-top:20px"><strong>How to pay:</strong> in full when you book. The free meet &amp; greet costs nothing. Taxi waiting time past the free minutes is billed afterward.</p>
-</div>
-</section>
-
-<section class="section" id="area">
-<div class="wrap">
-<div class="section-head">
-<p class="eyebrow">Service area</p>
-<h2 class="display">West of the lake, close to home.</h2>
-<p class="lede">We serve the area west of the Catawba River and Lake Wylie, from Mt. Holly down to the Celanese Rd area of Rock Hill. Just outside that line? Tell us your situation and we'll tell you honestly whether we can reach you reliably.</p>
-<div class="cta-row"><a class="btn btn-navy" href="/quote?type=local">Request a quote</a></div>
-</div>
-<ul class="towns">
-<li class="home"><a href="/areas/belmont">Belmont</a> <span>Home base</span></li>
-<li><a href="/areas/mt-holly">Mt. Holly</a></li><li><a href="/areas/cramerton">Cramerton</a></li><li><a href="/areas/mcadenville">McAdenville</a></li><li><a href="/areas/lake-wylie">Lake Wylie</a></li><li><a href="/areas/east-gastonia">East Gastonia</a></li><li><a href="/areas/lowell">Lowell</a></li><li><a href="/areas/ranlo">Ranlo</a></li><li><a href="/areas/clover">Clover</a></li><li><a href="/areas/york">York</a></li><li><a href="/areas/india-hook">India Hook</a></li><li><a href="/areas/newport">Newport</a></li>
-</ul>
-<div id="area-map" role="img" aria-label="Map of the Porchlight service area, west of the Catawba River and Lake Wylie, from Mt. Holly south to the Celanese Rd area of Rock Hill" style="height:600px;max-height:75vh;margin-top:28px;border-radius:20px;overflow:hidden;background:#e9e5dc"></div>
-<p class="small" style="margin-top:8px;color:var(--muted)">The shaded area is where we work. Map data &copy; OpenStreetMap contributors.</p>
 </div>
 </section>
 
@@ -659,11 +650,11 @@ details p{margin-top:12px;color:var(--ink)}
 <div class="foot-cols">
 <div style="max-width:340px">
 <p class="display" style="font-size:24px;color:#fff">Porchlight Pet &amp; Home Care</p>
-<p style="margin-top:8px">Dog walking, pet sitting and home care in Belmont, NC and nearby.</p>
+<p style="margin-top:8px">Dog walking, pet sitting and home care from local sitters.</p>
 </div>
 <div><h4>Porchlight</h4><a href="/about">Our story</a><a href="/blog">Blog</a><a href="/testimonials">Reviews</a><a href="/intake">New client form</a><a href="/for-sitters">For sitters</a><a href="/portal">Client login</a><a href="/legal">Terms &amp; policies</a></div>
 <div><h4>Services</h4><a href="/services/overnight-pet-sitting">Overnight stays</a><a href="/services/dog-walking">Dog walking</a><a href="/services/drop-in-visits">Drop-in visits</a><a href="/services/cat-sitting">Cat sitting</a><a href="/services/exotic-pet-sitting">Birds, reptiles and fish</a><a href="/services/home-check-ins">Home check-ins</a><a href="/services/pet-taxi">Pet taxi</a><a href="/services/flight-companion">Flight companion</a><a href="/services/pet-transport">Pet transport</a></div>
-<div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a><p style="padding:4px 0">Belmont, NC 28012</p></div>
+<div><h4>Contact</h4><a href="mailto:hello@porchlightpetcare.com">hello@porchlightpetcare.com</a></div>
 </div>
 <div class="foot-base"><p>© <span id="year">2026</span> Porchlight Pet &amp; Home Care.</p><p>Photos from <a href="https://unsplash.com/?utm_source=porchlight&amp;utm_medium=referral">Unsplash</a></p></div>
 </div>
@@ -1277,28 +1268,7 @@ details p{margin-top:12px;color:var(--ink)}
   if (preset && state.labels[preset]) setService(preset); else loadSitters().then(loadSlots);
 })();
 </script>
-<script>
-(function(){
-  var box = document.getElementById('area-map'); if (!box) return;
-  var started = false;
-  function load(){
-    if (started) return; started = true;
-    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(css);
-    var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
-    sc.onload = function(){
-      var AREA = [[35.340,-81.000],[35.300,-81.002],[35.260,-81.008],[35.230,-81.012],[35.200,-81.005],[35.170,-81.005],[35.150,-81.020],[35.120,-81.033],[35.100,-81.036],[35.060,-81.040],[35.020,-81.037],[35.005,-81.030],[34.995,-81.000],[34.975,-80.975],[34.975,-81.270],[35.340,-81.270]];
-      var T = [['Belmont',35.2429,-81.0373],['Mt. Holly',35.2982,-81.0159],['Cramerton',35.239,-81.0751],['McAdenville',35.2601,-81.0784],['East Gastonia',35.2615,-81.136],['Lowell',35.268,-81.0994],['Ranlo',35.2863,-81.1305],['Clover',35.1112,-81.2265],['York',34.9943,-81.242],['India Hook',35.0097,-81.0368],['Newport',34.9899,-81.1009],['Lake Wylie',35.1076,-81.0423]];
-      var map = L.map(box, { scrollWheelZoom: false, zoomSnap: 0.1 });
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; OpenStreetMap' }).addTo(map);
-      var poly = L.polygon(AREA, { color: '#14233B', weight: 3, fillColor: '#F2B33D', fillOpacity: .25 }).addTo(map);
-      map.fitBounds(poly.getBounds(), { padding: [10, 10] });
-      T.forEach(function(t){ L.circleMarker([t[1], t[2]], { radius: t[0] === 'Belmont' ? 9 : 6, color: '#fff', weight: 2, fillColor: t[0] === 'Belmont' ? '#14233B' : '#1f7a4d', fillOpacity: 1 }).addTo(map).bindTooltip(t[0], { permanent: false, direction: 'right', offset: [7, 0] }); });
-    };
-    document.head.appendChild(sc);
-  }
-  if ('IntersectionObserver' in window) { new IntersectionObserver(function(e, o){ if (e[0].isIntersecting) { load(); o.disconnect(); } }, { rootMargin: '300px' }).observe(box); } else load();
-})();
-</script>
+<script src="/assets/near.js"></script>
 <script src="/assets/testimonials-data.js"></script>
 <script src="/assets/testimonials.js"></script>
 <script>

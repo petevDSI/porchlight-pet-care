@@ -365,6 +365,74 @@
     return box;
   }
 
+  var openClient = null;
+  function clientsPanel(d) {
+    var box = panel('Clients and pets'), body = h('div', { class: 'stack' }, h('p', { class: 'muted', text: 'Loading…' }));
+    add(box, h('p', { class: 'small muted', text: 'Everyone who books you is added here. Other sitters cannot see your list.' }), body);
+    function form(fields, values) {
+      var inputs = {}, grid = h('div', { class: 'grid' });
+      fields.forEach(function (f) {
+        var el = f[2] ? h('textarea', { rows: 2, maxlength: 1000 }) : input('', { maxlength: 300 });
+        el.value = (values && values[f[0]]) || ''; inputs[f[0]] = el; grid.appendChild(field(f[1], el));
+      });
+      return { el: grid, value: function () { var o = {}; Object.keys(inputs).forEach(function (k) { o[k] = inputs[k].value; }); return o; } };
+    }
+    var CLIENT = [['name', 'Name'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['notes', 'Notes (entry, alarm, preferences)', true]];
+    var PET = [['name', 'Pet name'], ['species', 'Kind of animal'], ['breed', 'Breed'], ['age', 'Age'], ['feeding', 'Feeding', true], ['medications', 'Medications', true], ['vet', 'Vet', true], ['notes', 'Behavior and other notes', true]];
+    function clientForm(c) {
+      var f = form(CLIENT, c);
+      return add(h('div', { class: 'stack' }), f.el, add(h('div', { class: 'row' }), button(c ? 'Save client' : 'Add client', function () {
+        var p = f.value(); p.id = c ? c.id : null;
+        rpc('porchlight_site_client_save', { p: p }).then(function (id) { openClient = id; P.toast('Saved'); draw(); }).catch(fail);
+      }, 'sm'), c ? button('Delete client', function () {
+        if (window.confirm('Delete ' + c.name + ' and their pets? Booked visits are not cancelled.')) rpc('porchlight_site_client_delete', { p_id: c.id }).then(function () { openClient = null; draw(); }).catch(fail);
+      }, 'sm ghost') : null));
+    }
+    function petForm(c, pet) {
+      var f = form(PET, pet);
+      function save(remove) { var p = f.value(); p.id = pet ? pet.id : null; p.client_id = c.id; p.remove = !!remove; rpc('porchlight_site_pet_save', { p: p }).then(function () { openClient = c.id; P.toast('Saved'); draw(); }).catch(fail); }
+      return add(h('details'), h('summary', { text: pet ? pet.name + (pet.species ? ' (' + pet.species + ')' : '') : 'Add a pet' }), f.el,
+        add(h('div', { class: 'row' }), button(pet ? 'Save pet' : 'Add pet', function () { save(false); }, 'sm'), pet ? button('Remove', function () { if (window.confirm('Remove ' + pet.name + '?')) save(true); }, 'sm ghost') : null));
+    }
+    function repeatForm(c) {
+      var service = h('select', { 'aria-label': 'Service' }, d.services.map(function (s) { return h('option', { value: s.id, text: s.name }); }));
+      var from = input('', { type: 'date' }), until = input('', { type: 'date' }), time = input('12:00', { type: 'time' });
+      var every = h('select', { 'aria-label': 'How often' }, h('option', { value: '1', text: 'Every week' }), h('option', { value: '2', text: 'Every 2 weeks' }));
+      var boxes = DAYS.map(function () { return h('input', { type: 'checkbox' }); });
+      return add(h('details'), h('summary', { text: 'Schedule repeating visits' }),
+        h('p', { class: 'small muted', text: 'Your client gets an email and saves a card to book them. Each visit is charged about 3 days ahead. Up to 90 days out.' }),
+        add(h('div', { class: 'grid' }), field('Service', service), field('How often', every), field('First date', from), field('Last date', until), field('Time (Eastern)', time)),
+        add(h('div', { class: 'row' }), DAYS.map(function (n, i) { return add(h('label', { class: 'check' }), boxes[i], h('span', { text: n.slice(0, 3) })); }).reduce(function (row, el) { row.appendChild(el); return row; }, h('div', { class: 'row' }))),
+        button('Send to client', function () {
+          var days = boxes.map(function (b, i) { return b.checked ? i : -1; }).filter(function (i) { return i >= 0; });
+          rpc('porchlight_site_series_create', { p: { client_id: c.id, service_id: service.value, from: from.value || null, until: until.value || null, time: time.value || null, every: Number(every.value), days: days } })
+            .then(function (n) { openClient = c.id; P.toast(n + ' visits sent to ' + c.name); flush(); draw(); }).catch(fail);
+        }, 'sm'));
+    }
+    function draw() {
+      rpc('porchlight_site_crm').then(function (list) {
+        P.clear(body);
+        var find = input('', { type: 'search', placeholder: 'Search by client or pet name', 'aria-label': 'Search clients' }), rows = [];
+        if (list.length) body.appendChild(find);
+        list.forEach(function (c) {
+          var el = add(h('details', { class: 'item' }), h('summary', { text: c.name + (c.pets.length ? ' · ' + c.pets.map(function (p) { return p.name; }).join(', ') : '') }),
+            clientForm(c), h('h3', { text: 'Pets' }), add.apply(null, [h('div', { class: 'stack' })].concat(c.pets.map(function (p) { return petForm(c, p); }), [petForm(c, null)])),
+            d.services.length ? repeatForm(c) : null, h('h3', { text: 'Visits' }),
+            c.visits.length ? add.apply(null, [h('ul')].concat(c.visits.map(function (v) {
+              return h('li', { text: P.fmtDay(v.start_at) + ', ' + P.fmtTime(v.start_at) + ' · ' + v.service_name + ' · ' + (v.status === 'pending' ? 'waiting for their card' : v.status) + (v.pet_notes ? ' · “' + v.pet_notes + '”' : '') });
+            }))) : h('p', { class: 'muted', text: 'No visits yet.' }));
+          el.open = openClient === c.id;
+          rows.push({ el: el, text: (c.name + ' ' + c.pets.map(function (p) { return p.name; }).join(' ')).toLowerCase() });
+          body.appendChild(el);
+        });
+        find.addEventListener('input', function () { rows.forEach(function (r) { r.el.hidden = r.text.indexOf(find.value.trim().toLowerCase()) < 0; }); });
+        body.appendChild(add(h('details'), h('summary', { text: 'Add a client' }), clientForm(null)));
+      }).catch(function () { P.clear(body); add(body, h('p', { class: 'muted', text: 'Client records are not open yet.' })); });
+    }
+    draw();
+    return box;
+  }
+
   function requests(d) {
     var box = panel('Requests');
     if (!d.requests.length) return add(box, h('p', { class: 'muted', text: 'No requests yet.' }));
@@ -377,14 +445,26 @@
           (res && res.json ? res.json() : Promise.resolve({})).catch(function () { return {}; }).then(function (j) { P.toast(j.error || 'Card payments are not open yet.'); load(); });
         });
       }; }
-      var charged = function (x) { return x.paid ? 'Accepted and charged.' : 'Accepted, but the payment failed. Your client was asked to update it.'; };
+      var charged = function (x) { return x.accepted != null ? x.accepted + ' visits booked. Each is charged about 3 days ahead.' : x.paid ? 'Accepted and charged.' : x.later ? 'Accepted. It is charged about 3 days ahead.' : 'Accepted, but the payment failed. Your client was asked to update it.'; };
+      // A waiting series is answered once, from its earliest visit.
+      var series = r.series_id ? d.requests.filter(function (q) { return q.series_id === r.series_id && q.status === r.status; }).sort(function (a, b) { return a.start_at < b.start_at ? -1 : 1; }) : [];
+      if (r.status === 'requested' && series.length && series[0].id !== r.id) return;
+      var waiting = !!(r.charge_after && new Date(r.charge_after) > new Date());
       function cancelVisit(text) { var go = money({ action: 'cancel', request: r.id }, function () { return 'Visit cancelled.'; }); return function (e) { if (window.confirm(text)) go(e); }; }
       function set(status) { return function () { rpc('porchlight_site_set_status', { p_request: r.id, p_status: status }).then(function () { flush(); load(); }).catch(fail); }; }
       var acts = h('div', { class: 'acts' });
-      if (r.status === 'requested') add(acts, button('Accept and charge ' + usd(r.total_cents), money({ action: 'accept', request: r.id }, charged), 'sm'), button('Decline', set('declined'), 'sm ghost'));
-      if (r.status === 'accepted') add(acts, button('Retry charge', money({ action: 'accept', request: r.id }, charged), 'sm'), button('Cancel', cancelVisit('Cancel this visit? The client has not been charged.'), 'sm ghost'));
+      if (r.status === 'requested' && r.series_id) add(acts, button('Accept all ' + series.length + ' visits', money({ action: 'accept', request: r.id }, charged), 'sm'),
+        button('Decline all', function () { rpc('porchlight_site_series_answer', { p_series: r.series_id, p_accept: false }).then(function () { flush(); load(); }).catch(fail); }, 'sm ghost'),
+        h('span', { class: 'small', text: 'Repeats through ' + P.fmtDay(series[series.length - 1].start_at) + '. Each visit is charged about 3 days ahead.' }));
+      else if (r.status === 'requested') add(acts, button('Accept and charge ' + usd(r.total_cents), money({ action: 'accept', request: r.id }, charged), 'sm'), button('Decline', set('declined'), 'sm ghost'));
+      if (r.status === 'accepted' && waiting && !r.charge_error) add(acts, h('span', { class: 'small', text: 'Booked. Charges ' + P.fmtDay(r.charge_after) + '.' }), button('Cancel', cancelVisit('Cancel this visit? The client has not been charged.'), 'sm ghost'));
+      else if (r.status === 'accepted') add(acts, button('Retry charge', money({ action: 'accept', request: r.id }, charged), 'sm'), button('Cancel', cancelVisit('Cancel this visit? The client has not been charged.'), 'sm ghost'));
       if (r.status === 'paid') add(acts, button('Mark completed', set('completed'), 'sm'), button('Cancel', cancelVisit('Cancel this visit? The client gets a full refund of ' + usd(r.total_cents) + '. Stripe does not return its processing fee to you.'), 'sm ghost'));
       if (r.status === 'accepted' && r.charge_error) add(acts, h('span', { class: 'small', text: 'Payment failed. Not confirmed yet.' }));
+      if (r.series_id && (r.status === 'accepted' || r.status === 'paid') && new Date(r.start_at) > new Date()) {
+        var stop = money({ action: 'cancel', request: r.id, all: true }, function (x) { return x.cancelled + ' visits cancelled.'; });
+        add(acts, button('End series', function (e) { if (window.confirm('Cancel every upcoming visit in this series? Paid ones are refunded in full.')) stop(e); }, 'sm ghost'));
+      }
       var open = d.open_walk && d.open_walk.request_id === r.id;
       var near = Math.abs(new Date(r.start_at) - Date.now()) < 24 * 3600e3;
       if (open) add(acts, button('End walk', function () { rpc('porchlight_site_walk_end', { p_walk: d.open_walk.id }).then(function () { stopWatch(); load(); }).catch(fail); }, 'sm'));
@@ -409,7 +489,7 @@
         P.clear(app);
         if (!d.site && !d.can_create) return app.appendChild(add(panel('Coming soon'), h('p', { text: 'New sitter pages are not open yet. Email hello@porchlightpetcare.com to be told when they are.' })));
         if (!d.site) return app.appendChild(siteForm(d));
-        add(app, requests(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), feeChoice(d), payments(d), badges(d.site));
+        add(app, requests(d), clientsPanel(d), calendarPanel(d), areas(d), hours(d), siteForm(d), services(d), feeChoice(d), payments(d), badges(d.site));
         if (d.open_walk) startWatch(d.open_walk.id);
       }).catch(function (e) { P.clear(app).appendChild(say(P.errMsg(e), true)); });
     });

@@ -61,7 +61,7 @@ const load = async (db: ReturnType<typeof svc>, column: "id" | "pay_token", valu
 
 async function findPayment(r: any) {
   if (!r.stripe_customer_id) return null;
-  const list = await stripe(`payment_intents?customer=${r.stripe_customer_id}&limit=20`, undefined, r.stripe_account_id);
+  const list = await stripe(`payment_intents?customer=${r.stripe_customer_id}&limit=100`, undefined, r.stripe_account_id);
   return existingPayment(list.data, r.id);
 }
 
@@ -89,6 +89,7 @@ async function markPaid(db: ReturnType<typeof svc>, r: any, intent: string) {
 async function charge(db: ReturnType<typeof svc>, r: any): Promise<boolean> {
   if (r.status !== "accepted") return r.status === "paid";
   const s = r.porchlight_sites;
+  if (r.charge_after && Date.parse(r.charge_after) > Date.now()) return false; // repeating visit, not due yet
   if (!r.stripe_payment_method_id) { await save(db, r.id, { charge_error: "No payment method is saved." }); return false; }
   if (!s?.charges_enabled || s.status !== "active") throw new Error("Card payments are not ready for this page.");
   await claim(db, r);
@@ -113,12 +114,47 @@ async function charge(db: ReturnType<typeof svc>, r: any): Promise<boolean> {
   }
 }
 
+// Charges accepted repeating visits whose date is close. Safe to call any time: each visit is charged once.
+async function chargeDue(db: ReturnType<typeof svc>, series?: string) {
+  let query = db.from("porchlight_site_requests").select("id").eq("status", "accepted").not("series_id", "is", null)
+    .is("charge_error", null).lte("charge_after", new Date().toISOString()).gt("start_at", new Date().toISOString()).order("start_at").limit(20);
+  if (series) query = query.eq("series_id", series);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  let paid = 0;
+  for (const row of data ?? []) {
+    try { if (await charge(db, await load(db, "id", row.id))) paid++; } catch (e) { console.error("due", row.id, (e as Error).message); }
+  }
+  return paid;
+}
+
+// Cancels every upcoming visit in a series. Only the first, and any with a refund, send an email.
+async function cancelSeries(db: ReturnType<typeof svc>, r: any, by: "client" | "sitter") {
+  const { data, error } = await db.from("porchlight_site_requests").select("id").eq("series_id", r.series_id)
+    .in("status", ["pending", "accepted", "paid", ...(by === "client" ? ["requested"] : [])]).gt("start_at", new Date().toISOString()).order("start_at");
+  if (error) throw new Error(error.message);
+  let cancelled = 0;
+  for (const row of data ?? []) {
+    const visit = await load(db, "id", row.id);
+    if (cancelled > 0 && visit.status !== "paid") await save(db, row.id, { quiet: true });
+    await cancel(db, visit, by);
+    cancelled++;
+  }
+  return { cancelled };
+}
+
 // A finished setup checkout: remember the method, send the request to the sitter, or retry a failed charge.
 async function methodSaved(db: ReturnType<typeof svc>, r: any, sessionId: string) {
   const cs = await stripe(`checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=setup_intent`, undefined, r.stripe_account_id);
   const si = cs.setup_intent;
   if (cs.metadata?.site_request !== r.id || cs.mode !== "setup" || si?.status !== "succeeded") throw new Error("The payment method was not saved.");
   const method = typeof si.payment_method === "string" ? si.payment_method : si.payment_method.id;
+  if (r.series_id && ["pending", "requested", "accepted"].includes(r.status)) {
+    const { error } = await db.rpc("porchlight_site_series_card_saved", { p_request: r.id, p_method: method, p_customer: r.stripe_customer_id });
+    if (error) throw new Error(error.message);
+    await chargeDue(db, r.series_id);
+    return;
+  }
   if (r.status === "pending") {
     if (Date.parse(r.start_at) <= Date.now()) throw new Error("That time has passed. Please send a new request.");
     const { error } = await db.from("porchlight_site_requests").update({ stripe_payment_method_id: method, status: "requested" })
@@ -200,6 +236,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     if (body.action === "flush") return json(await flush(db));
     if (!keyAllowed(KEY, Deno.env.get("STRIPE_SITES_LIVE"))) return json({ error: "Card payments are not open yet." }, 503);
+    if (body.action === "charge_due") { const paid = await chargeDue(db); await flush(db).catch((e) => console.error(e.message)); return json({ paid }); }
 
     if (body.action === "onboard" || body.action === "refresh") {
       const site = await mySite(req);
@@ -248,7 +285,7 @@ Deno.serve(async (req) => {
     if (body.action === "cancel" && body.token) {
       const r = await load(db, "pay_token", String(body.token));
       if (!r) return json({ error: "We could not find that visit." }, 404);
-      return await done(await cancel(db, r, "client"));
+      return await done(body.all && r.series_id ? await cancelSeries(db, r, "client") : await cancel(db, r, "client"));
     }
 
     // Sitter actions: the signed-in owner of the page the visit belongs to.
@@ -257,7 +294,13 @@ Deno.serve(async (req) => {
       if (!site) return json({ error: "Please sign in." }, 401);
       let r = await load(db, "id", String(body.request));
       if (!r || r.site_id !== site.id) return json({ error: "Request not found." }, 404);
-      if (body.action === "cancel") return await done(await cancel(db, r, "sitter"));
+      if (body.action === "cancel") return await done(body.all && r.series_id ? await cancelSeries(db, r, "sitter") : await cancel(db, r, "sitter"));
+      if (r.series_id && r.status === "requested") {
+        const user = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("authorization") ?? "" } } });
+        const { data, error } = await user.rpc("porchlight_site_series_answer", { p_series: r.series_id, p_accept: true });
+        if (error) return json({ error: error.message }, 400);
+        return await done({ accepted: data, paid: await chargeDue(db, r.series_id) });
+      }
       if (r.status === "requested") {
         const user = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("authorization") ?? "" } } });
         const { error } = await user.rpc("porchlight_site_set_status", { p_request: r.id, p_status: "accepted" });
@@ -265,7 +308,7 @@ Deno.serve(async (req) => {
         r = await load(db, "id", r.id);
       }
       if (r.status !== "accepted" && r.status !== "paid") return json({ error: "This request cannot be accepted." }, 400);
-      return await done({ paid: await charge(db, r) });
+      return await done({ paid: await charge(db, r), later: !!r.charge_after && Date.parse(r.charge_after) > Date.now() });
     }
     return json({ error: "Unknown action" }, 400);
   } catch (e) {

@@ -137,15 +137,22 @@
       var err = say('', true); err.hidden = true;
       function fail(e) { err.hidden = false; err.textContent = e.message; box.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); }
       var note = {
-        pending: 'One step left: save a card or Cash App so your request can be sent.',
-        requested: 'Request sent. You will be charged ' + usd(d.total_cents) + ' only if the sitter accepts.',
-        accepted: d.needs_card ? 'The payment did not go through, so your visit is not confirmed yet. Update your payment method.' : 'Accepted. Your payment is being confirmed.',
+        pending: d.proposed_by === 'sitter' ? 'One step left: save a card or Cash App to book these visits.' : 'One step left: save a card or Cash App so your request can be sent.',
+        requested: 'Request sent. You will be charged ' + usd(d.total_cents) + (d.series ? ' per visit, about 3 days before each one,' : '') + ' only if the sitter accepts.',
+        accepted: d.needs_card ? 'The payment did not go through, so your visit is not confirmed yet. Update your payment method.' : d.charge_after ? 'Booked. Your card is charged on ' + P.fmtDayLong(d.charge_after) + '.' : 'Accepted. Your payment is being confirmed.',
         declined: 'The sitter declined this request. You have not been charged.',
         paid: 'Confirmed and paid. Thank you.', completed: 'Visit completed. Thank you.',
         cancelled: 'This visit is cancelled.' + (d.refund_cents > 0 ? ' A refund of ' + usd(d.refund_cents) + ' is on its way.' : d.refund_cents === 0 ? ' No refund applies.' : ' You were not charged.')
       }[d.status];
       box.appendChild(say(note, d.status === 'declined' || d.status === 'cancelled' || (d.status === 'accepted' && d.needs_card)));
       if (d.can_cancel || d.needs_card) box.appendChild(terms());
+      if (d.series) {
+        box.appendChild(h('h3', { text: 'All visits in this series' }));
+        box.appendChild(h('ul', null, d.series.map(function (v) {
+          return h('li', null, h('a', { href: location.pathname + '?pay=' + encodeURIComponent(v.token), text: when(v.start_at) }), ' · ' + (v.status === 'accepted' ? 'booked' : v.status === 'pending' ? 'waiting for your card' : v.status));
+        })));
+        if (d.status === 'pending') box.appendChild(h('p', { class: 'small', text: (d.proposed_by === 'sitter' ? d.business_name + ' set up these visits for you. ' : '') + 'By saving a card or Cash App you agree to be charged ' + usd(d.total_cents) + ' for each visit, about 3 days before it, under the cancellation terms above. The sitter is an independent business; Porchlight provides this page and collects a service fee.' }));
+      }
       if (d.needs_card) {
         var btn = h('button', { class: 'btn', type: 'button', text: d.status === 'pending' ? 'Save card or Cash App' : 'Update payment method' });
         btn.addEventListener('click', function () { btn.disabled = true; err.hidden = true; saveMethod(token, fail); });
@@ -160,6 +167,15 @@
           call({ action: 'cancel', token: token }).then(function () { payView(token); }).catch(fail);
         });
         box.appendChild(x);
+      }
+      if (d.series && d.series.some(function (v) { return ['pending', 'requested', 'accepted', 'paid'].indexOf(v.status) >= 0 && new Date(v.start_at) > new Date(); })) {
+        var all = h('button', { class: 'btn ghost', type: 'button', text: 'Cancel all upcoming visits' });
+        all.addEventListener('click', function () {
+          if (!window.confirm('Cancel every upcoming visit? Paid visits 48 hours or more ahead get the sitter’s price back. Closer ones are not refunded.')) return;
+          all.disabled = true; err.hidden = true;
+          call({ action: 'cancel', token: token, all: true }).then(function () { payView(token); }).catch(fail);
+        });
+        box.appendChild(all);
       }
       box.appendChild(err);
     });
@@ -239,7 +255,17 @@
     function field(label, el) { return h('label', { class: 'f' }, h('span', { text: label }), el); }
     var inp = function (name, type, auto) { return h('input', { name: name, type: type, autocomplete: auto || null, required: true, maxlength: 300 }); };
     var cal = calendar(d.slug, pick, sample);
-    var left = h('div', { class: 'card' }, field('Service', pick), cal.el);
+    var every = h('select', { 'aria-label': 'How often' }, [['0', 'Just once'], ['1', 'Every week'], ['2', 'Every 2 weeks']].map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
+    var dayBoxes = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (n) { return h('input', { type: 'checkbox', 'aria-label': n }); });
+    var until = h('input', { type: 'date', min: ymd(addDays(new Date(), 1)), max: ymd(addDays(new Date(), 90)) });
+    var rep = h('div', { class: 'stack' }, h('div', { class: 'row' }, dayBoxes.map(function (b) { return h('label', { class: 'check' }, b, h('span', { text: b.getAttribute('aria-label') })); })),
+      field('Repeat until (up to 90 days ahead)', until), h('p', { class: 'small muted', text: 'Pick the first date and time above. You save a card once, and each visit is charged about 3 days before it.' }));
+    rep.hidden = true;
+    every.addEventListener('change', function () {
+      rep.hidden = every.value === '0';
+      if (!rep.hidden && cal.value() && !dayBoxes.some(function (b) { return b.checked; })) dayBoxes[new Date(cal.value()).getDay()].checked = true;
+    });
+    var left = h('div', { class: 'card' }, field('Service', pick), cal.el, field('How often', every), rep);
     if (!d.can_book && !preview) {
       band(true, 'book', h('h2', { text: 'Check availability' }), h('div', { class: 'book' }, left,
         h('div', { class: 'card' }, h('h3', { text: 'Online booking opens soon' }),
@@ -272,12 +298,20 @@
         msg.textContent = d.business_name + ' does not serve that ZIP code.' + (d.contact_email ? ' Questions? Email ' + d.contact_email + '.' : '');
         msg.hidden = false; return;
       }
+      var repeat = every.value !== '0';
+      if (repeat) {
+        p.every = Number(every.value); p.until = until.value;
+        p.days = dayBoxes.map(function (b, i) { return b.checked ? i : -1; }).filter(function (i) { return i >= 0; });
+        if (!p.days.length || !p.until) { msg.textContent = 'Choose the days and an end date.'; msg.hidden = false; return; }
+      }
       send.disabled = true;
-      sb.rpc('porchlight_site_request', { p: p }).then(function (r) {
+      sb.rpc(repeat ? 'porchlight_site_series_request' : 'porchlight_site_request', { p: p }).then(function (r) {
         send.disabled = false;
         if (r.error) { msg.textContent = P.errMsg(r.error); msg.hidden = false; cal.reload(); return; }
         send.disabled = true;
-        saveMethod(r.data, function () { location.href = '/' + d.slug + '?pay=' + r.data; });
+        var token = repeat ? r.data.token : r.data;
+        if (repeat && r.data.skipped.length) window.alert(r.data.count + ' visits are open. These dates are not and were left out: ' + r.data.skipped.join(', '));
+        saveMethod(token, function () { location.href = '/' + d.slug + '?pay=' + token; });
       });
     });
     band(true, 'book', h('h2', { text: 'Book a visit' }), form);

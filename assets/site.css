@@ -60,5 +60,3 @@ body.sitter{background:#fff;color:#1C2230}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
 .foot .seo{margin:0 auto 8px;max-width:640px}
-/* sitters set their own prices; hide the old team prices on the homepage */
-.noprice [class*="price"], .noprice [data-price] { display: none !important; }

@@ -1,5 +1,6 @@
 ---
-title: Contracts, Client Intake and Keys: The Paperwork That Protects You
+title: Pet Sitting Contract Template: What to Include
+updated: 2026-12-29
 date: 2026-12-29
 category: Business Basics
 slug: pet-sitting-contract-and-client-intake
@@ -7,6 +8,21 @@ excerpt: What to put in your service agreement, what to ask at intake and how to
 refs: U.S. Small Business Administration: business guide|https://www.sba.gov/business-guide
 ---
 Clear paperwork prevents most disputes. It also shows clients that you take their home seriously.
+
+## A starter outline
+
+Copy these headings, fill in your own terms and have a local attorney review the result before you use it.
+
+1. Parties: sitter or business name, client name, address
+2. Pets covered: name, species, age, health notes
+3. Services and dates:
+4. Price, payment due date and late fees:
+5. Cancellation and refunds:
+6. Emergency veterinary authorization and spending limit:
+7. Bite or aggression history:
+8. Home access, keys and cameras:
+9. Liability and insurance:
+10. Signatures and date
 
 ## In the service agreement
 
